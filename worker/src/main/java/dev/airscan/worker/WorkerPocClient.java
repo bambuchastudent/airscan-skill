@@ -32,6 +32,10 @@ public final class WorkerPocClient {
     this.bearer = bearer;
   }
 
+  public JsonNode seedManualVlcJob(String kind) {
+    return request("POST", "/api/v1/worker/manual-vlc-jobs", Map.of("kind", kind));
+  }
+
   public JsonNode lease(String jobId) {
     return request("POST", "/api/v1/worker/leases", Map.of("jobId", jobId));
   }

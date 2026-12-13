@@ -1,0 +1,75 @@
+# AirScan localhost prototype: Valencia airport
+
+This prototype is **local only**. It needs Java 25, the Maven Wrapper, a Firestore emulator and a
+manually saved HTML capture from [Aena's Valencia catalog](https://www.aena.es/en/valencia/airlines-destinations/airport-destinations.html).
+Follow [the manual export procedure](aena-manual-import.md); do not add captures, SQLite databases,
+tokens or archive directories to git. No external service is contacted by the catalog/date importer
+except the localhost control plane. The map has no tiles, trackers or remote runtime assets.
+
+## Start
+
+In terminal 1, start the Firestore emulator (Google Cloud CLI plus its emulator component):
+
+```bash
+gcloud emulators firestore start --database-mode=firestore-native --host-port=127.0.0.1:8089
+```
+
+In terminal 2, from the repository root:
+
+```bash
+export AIRSCAN_TEST_PROJECT_ID=demo-airscan FIRESTORE_EMULATOR_HOST=127.0.0.1:8089
+export AIRSCAN_POC_ARCHIVE_DIR="$(mktemp -d)"
+export AIRSCAN_POC_WORKERS_FILE="$(mktemp)"
+printf 'local-worker=%s\n' "$(openssl rand -hex 24)" > "$AIRSCAN_POC_WORKERS_FILE"
+./mvnw -B -ntp -DskipTests package
+java -Dquarkus.http.host=127.0.0.1 -jar target/quarkus-app/quarkus-run.jar
+```
+
+In terminal 3, export the absolute path printed by `echo "$AIRSCAN_POC_WORKERS_FILE"` in terminal 2.
+Prepare worker classpath, then run a manual import:
+
+```bash
+export AIRSCAN_POC_WORKERS_FILE=/absolute/path/from/terminal/2
+export AIRSCAN_WORKER_TOKEN="$(cut -d= -f2 < "$AIRSCAN_POC_WORKERS_FILE")"
+./mvnw -B -ntp -f worker/pom.xml -DskipTests package dependency:copy-dependencies
+WORKER_CP='worker/target/classes:worker/target/dependency/*'
+OUTBOX="$(mktemp -d)/vlc.sqlite"
+java -cp "$WORKER_CP" dev.airscan.worker.VlcManualWorker topology \
+  http://127.0.0.1:8080 "$OUTBOX" /path/to/saved-aena.html 2026-12-13T12:26:32Z
+```
+
+Use the **actual** capture time, not the example time. Only a complete reconciled catalog is accepted.
+If acknowledgement was lost, replay the identical outbox payload with the job, lease and batch IDs
+printed by the first attempt:
+
+```bash
+java -cp "$WORKER_CP" dev.airscan.worker.VlcManualWorker resume \
+  http://127.0.0.1:8080 "$OUTBOX" JOB_ID LEASE_ID BATCH_ID
+```
+
+## Positive dates and map
+
+The initial date adapter is intentionally limited to manually observed Ryanair VLC–POZ dates.
+The provider's [route page](https://www.ryanair.com/ie/en/flights/flights-from-valencia-vlc-to-poznan)
+showed 17 December 2026, observed 13 December. This is a source-specific positive observation, not a
+guarantee of availability, a price, or claim about dates with no observation. To reproduce this old
+observation for testing, create a local JSON file containing:
+
+```json
+{"sourceUrl":"https://www.ryanair.com/ie/en/flights/flights-from-valencia-vlc-to-poznan","dates":[{"destination":"POZ","carrier":"RYR","date":"2026-12-17"}]}
+```
+
+```bash
+java -cp "$WORKER_CP" dev.airscan.worker.VlcManualWorker dates \
+  http://127.0.0.1:8080 "$OUTBOX" /path/to/positive-dates.json 2026-12-13T12:41:00Z
+curl 'http://127.0.0.1:8080/api/v1/routes?origin=VLC'
+curl 'http://127.0.0.1:8080/api/v1/routes/search?origin=VLC&from=2026-12-17&to=2026-12-17'
+```
+
+Open [the local map](http://127.0.0.1:8080/airscan-map/index.html). Select 17 December on both ends
+to see the observed POZ day. The other routes stay visible as unknown. Try 18 December to see
+`UNCOVERED`, not “no flights”. Data age is shown separately. Map lines are illustrative, not flight
+tracks. Location data is [OurAirports public domain](https://ourairports.com/data/), regional IATA
+subset (source SHA-256 `64efa8612eb5b762d6e51554ed81c185be28513ece439704f20fc7a14e2feb9a`);
+land is simplified/projected [Natural Earth 1:110m public-domain land](https://www.naturalearthdata.com/about/terms-of-use/)
+(source SHA-256 `9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9`).

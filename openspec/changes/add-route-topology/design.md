@@ -202,3 +202,20 @@ Return to `add-distributed-control-plane` tasks 4.1–4.5 for deployed POC, then
 - [Live smoke non-determinism] -> deterministic CI validates fixtures/contracts; live evidence is timestamped and explicitly non-gating where appropriate.
 - [Firestore write/index cost] -> reuse accepted idempotent ingestion and keep POC materialization minimal.
 - [Cloud work delayed] -> intentional: first prove user value locally, then deploy the proven slice.
+
+
+### RT-2/RT-3/RT-4 implementation slice (2026-12-13)
+
+Use separate versioned topology and positive-date batches over the existing authenticated
+worker HTTP and SQLite outbox. Accept projected normalized payloads in the same Firestore
+transaction as the lease result. Read the most recent complete VLC catalog by source
+capture time and retain dated observations separately; ignore dated observations not
+linked to a route in that catalog. No change to synthetic result semantics. Staleness and
+partial date coverage are explicit. For the first date source, accept a manual observation
+of a specified day on an individual official airline route page; no fetch from worker,
+fare storage or implied all-airline schedule completeness.
+
+The same localhost app serves a lightweight map backed by the REST queries, not by a
+second copy of the catalog. Airport locations and land outlines come from public-domain
+datasets; absent coordinates stay visible in the list. Map lines are schematic, not flight
+tracks. No hosted deployment, map tiles or external requests at runtime.

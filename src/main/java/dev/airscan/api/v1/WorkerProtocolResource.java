@@ -14,7 +14,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.function.Supplier;
 
-/** Strictly synthetic, versioned worker protocol with no anonymous mutation path. */
+/** Versioned local worker protocol with no anonymous mutation path. */
 @Path("/api/v1/worker")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -30,7 +30,19 @@ public class WorkerProtocolResource {
 
   public record FailureReceipt(String status) {}
 
+  public record ManualRouteJobRequest(String kind) {}
+
+  public record ManualRouteJob(String jobId) {}
+
   @Inject PocRuntime runtime;
+
+  @POST
+  @Path("/manual-vlc-jobs")
+  public ManualRouteJob seedRoute(
+      @HeaderParam("Authorization") String authorization, ManualRouteJobRequest body) {
+    authenticate(authorization);
+    return respond(() -> new ManualRouteJob(runtime.service().seedManualVlcJob(body.kind())));
+  }
 
   @POST
   @Path("/leases")
@@ -93,7 +105,7 @@ public class WorkerProtocolResource {
     } catch (SecurityException security) {
       throw new WebApplicationException("Forbidden lease principal", Response.Status.FORBIDDEN);
     } catch (IllegalArgumentException invalid) {
-      throw new WebApplicationException("Invalid synthetic worker request", 400);
+      throw new WebApplicationException("Invalid worker request", 400);
     } catch (IllegalStateException conflict) {
       throw new WebApplicationException("Worker lease or batch conflict", 409);
     }

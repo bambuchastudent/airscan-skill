@@ -35,6 +35,23 @@ public interface WorkerProtocolStore {
       ArchiveReference archive,
       Instant now);
 
+  default Accepted acceptRoute(
+      String jobId,
+      String leaseId,
+      String batchId,
+      String workerId,
+      String hash,
+      ArchiveReference archive,
+      Instant now,
+      String kind,
+      String routePayload) {
+    throw new IllegalStateException("VLC acceptance is unavailable");
+  }
+
+  default java.util.List<String> acceptedRoutePayloads() {
+    return java.util.List.of();
+  }
+
   void fail(String jobId, String leaseId, String workerId, String classification, Instant now);
 
   Optional<Accepted> accepted(String jobId);

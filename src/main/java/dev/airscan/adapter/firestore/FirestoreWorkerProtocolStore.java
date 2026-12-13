@@ -102,6 +102,42 @@ public final class FirestoreWorkerProtocolStore implements WorkerProtocolStore {
       String hash,
       ArchiveReference archive,
       Instant now) {
+    return acceptTyped(jobId, leaseId, batchId, workerId, hash, archive, now, null, null);
+  }
+
+  @Override
+  public Accepted acceptRoute(
+      String jobId,
+      String leaseId,
+      String batchId,
+      String workerId,
+      String hash,
+      ArchiveReference archive,
+      Instant now,
+      String kind,
+      String routePayload) {
+    return acceptTyped(jobId, leaseId, batchId, workerId, hash, archive, now, kind, routePayload);
+  }
+
+  @Override
+  public java.util.List<String> acceptedRoutePayloads() {
+    return await(firestore.collection("poc_worker_jobs").whereEqualTo("routeOrigin", "VLC").get())
+        .getDocuments()
+        .stream()
+        .map(doc -> doc.getString("routePayload"))
+        .toList();
+  }
+
+  private Accepted acceptTyped(
+      String jobId,
+      String leaseId,
+      String batchId,
+      String workerId,
+      String hash,
+      ArchiveReference archive,
+      Instant now,
+      String kind,
+      String routePayload) {
     return atomic(
         tx -> {
           DocumentReference ref = document(jobId);
@@ -118,6 +154,14 @@ public final class FirestoreWorkerProtocolStore implements WorkerProtocolStore {
           }
           requireLease(record, leaseId, workerId, now);
           var updated = new HashMap<String, Object>();
+          String label = record.getString("label");
+          if (kind == null ? label.startsWith("manual:") : !("manual:" + kind).equals(label)) {
+            throw new IllegalArgumentException("Batch kind does not match the lease job");
+          }
+          if (routePayload != null) {
+            updated.put("routeOrigin", "VLC");
+            updated.put("routePayload", routePayload);
+          }
           updated.put("state", "ACCEPTED");
           updated.put("batchId", batchId);
           updated.put("hash", hash);

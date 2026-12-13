@@ -6,27 +6,33 @@
 
 - [x] 0.1 Define canonical airport, carrier, direct-route, source/scan and route-evidence contracts for all advertised direct routes from VLC. Canonical route identity must not depend on carrier or scan timestamp; test invariants.
 - [x] 0.2 Define a topology provider and a **separate** date-availability observation provider, each with typed failures and provenance.
-- [ ] 0.3 Validate the public **Aena VLC airport-wide destination catalog** and document a reproducible **user-initiated rendered-DOM save/export → local file** capture workflow, observation provenance, completeness/freshness limits and local-use/legal restrictions. No unattended HTTP fetch, crawler authorization letter or recurring schedule is required for RT-1. Do not substitute Ryanair.
-- [ ] 0.4 Implement a manual one-shot Java file importer; verify it against a **minimal genuine source-native Aena rendered-DOM fixture** with offline tests, source candidate reconciliation, duplicates, malformed/missing IATA, multiple/unknown listed carriers, completeness diagnostics and atomic published-snapshot preservation. Do not commit full restricted HTML; a synthetic HTML mock alone is insufficient.
+- [x] 0.3 Validate the public **Aena VLC airport-wide destination catalog** and document a reproducible **user-initiated rendered-DOM save/export → local file** capture workflow, observation provenance, completeness/freshness limits and local-use/legal restrictions. No unattended HTTP fetch, crawler authorization letter or recurring schedule is required for RT-1. Do not substitute Ryanair.
+- [x] 0.4 Implement a manual one-shot Java file importer; verify it against a **minimal genuine source-native Aena rendered-DOM fixture** with offline tests, source candidate reconciliation, duplicates, malformed/missing IATA, multiple/unknown listed carriers, completeness diagnostics and atomic published-snapshot preservation. Do not commit full restricted HTML; a synthetic HTML mock alone is insufficient.
 - [x] 0.5 Design local topology endpoint plus inclusive date-range query with explicit CONFIRMED versus UNKNOWN/UNCOVERED semantics. Research date sources without prematurely choosing a single-airline solution.
 
-**RT-1 review checkpoint (2026-12-13):** [local Qwen review](../../../docs/reviews/add-route-topology/2026-12-13-qwen-rt1-review.md) of `cf72455` returned `READY_WITH_FOLLOWUPS`. Real-capture reconciliation passed locally; 0.3/0.4 remain open pending exact-commit CI and private fixture/provenance review. PR #8 remains draft.
+**RT-1 review checkpoint (2026-12-13):** [local Qwen review](../../../docs/reviews/add-route-topology/2026-12-13-qwen-rt1-review.md) of `cf72455` returned `READY_WITH_FOLLOWUPS`. Real-capture reconciliation passed locally; follow-up: [exact-head CI passed](https://github.com/bambuchastudent/airscan-skill/actions/runs/49110283899), and a fresh local Qwen review examined the genuine private excerpt plus independently recomputed route/carrier reconciliation and returned PASS. 0.3/0.4 are technically accepted for the local POC; PR #8 remains draft and no Aena DOM is published.
 
 ### RT-2 — real airport-wide VLC topology
 
-- [ ] 0.6 Implement and execute one official airport-wide VLC topology source adapter (Aena if validated); do not hardcode current destination count.
-- [ ] 0.7 Ingest VLC route/evidence observations through existing authenticated worker, SQLite outbox and central idempotent control-plane submission; no worker direct Firestore writes.
-- [ ] 0.8 Implement local `VLC` known-direct-route catalog REST query with carrier/source/scan/freshness provenance.
-- [ ] 0.9 Clean-store local/emulated E2E, retry dedup and live smoke; compare stored route set with captured official source snapshot and explain every omission.
+- [x] 0.6 Implement and execute one official airport-wide VLC topology source adapter (Aena if validated); do not hardcode current destination count.
+- [x] 0.7 Ingest VLC route/evidence observations through existing authenticated worker, SQLite outbox and central idempotent control-plane submission; no worker direct Firestore writes.
+- [x] 0.8 Implement local `VLC` known-direct-route catalog REST query with carrier/source/scan/freshness provenance.
+- [x] 0.9 Clean-store local/emulated E2E, retry dedup and live smoke; compare stored route set with captured official source snapshot and explain every omission.
 - [ ] 0.10 Publish RT-2 evidence and request independent topology gate review before dated provider integration.
 
 ### RT-3 — date availability over the VLC catalog
 
-- [ ] 0.11 Select/verify dated source path(s) with lawful low-volume access, coverage and freshness boundaries; no airline source can silently stand for the full airport.
-- [ ] 0.12 Implement positive dated availability observations linked to canonical VLC routes and source/scan, using the accepted worker/control-plane path.
-- [ ] 0.13 Implement inclusive date-range query with CONFIRMED dates and UNKNOWN/UNCOVERED, stale, failed-source states; no false global negatives.
-- [ ] 0.14 Verify local E2E, offline fixture tests and timestamped live smoke; document covered/uncovered proportion of known VLC catalog and user-facing limitations.
+- [x] 0.11 Select/verify dated source path(s) with lawful low-volume access, coverage and freshness boundaries; no airline source can silently stand for the full airport.
+- [x] 0.12 Implement positive dated availability observations linked to canonical VLC routes and source/scan, using the accepted worker/control-plane path.
+- [x] 0.13 Implement inclusive date-range query with CONFIRMED dates and UNKNOWN/UNCOVERED, stale, failed-source states; no false global negatives.
+- [x] 0.14 Verify local E2E, offline fixture tests and timestamped live smoke; document covered/uncovered proportion of known VLC catalog and user-facing limitations.
 - [ ] 0.15 Produce reproducible local instructions and evidence; independent **PASS / VLC ROUTE-DATE POC COMPLETE** required before cloud deployment.
+
+### RT-4 — local prototype map
+
+- [ ] 0.16 Add a localhost browser page that consumes the same REST catalog and inclusive date query, plots VLC and its destinations using attributed public-domain coordinates, and distinguishes confirmed dates from no data. Verify the browser joins coordinates, changes interval, and keeps unknown destinations visible without claiming no flights.
+
+Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/iterations/2026-12-13T1250Z-vlc-route-date-map.md). Map DOM checks pass; visual browser/device verification and the RT-2/RT-3 review gates remain open.
 
 ## 1. Domain and persistence after VLC POC
 
@@ -57,4 +63,4 @@
 
 ## Milestone ordering constraint
 
-After tasks 0.1–0.15 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.
+After tasks 0.1–0.16 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.

@@ -450,3 +450,8 @@ change complete/archive or begin Iteration 2 before that review.
 
 - Reviewed exact `cf72455295d521fe571e086b358dcf3bd9a0fb56` for OpenSpec 0.3/0.4 using local Qwen 4 in a fresh conversation, supplying the Java/test diff and measured evidence only. Qwen returned READY_WITH_FOLLOWUPS. [Review report](../reviews/add-route-topology/2026-12-13-qwen-rt1-review.md).
 - Verified the legacy-row allegation against its explicit guard and discarded it. Carrier selector matches the captured layout; the finding is a drift risk, not an observed loss. Raw private capture/excerpt not provided to the model; it did not repeat local tests. No production code, formal proofs, checkboxes, merge state or release gates changed.
+
+## 2026-12-13 — RT-2/RT-3 local prototype + RT-4 map
+
+- Added manual topology/positive-date payloads and local REST plus map under OpenSpec add-route-topology. See [iteration evidence](iterations/2026-12-13T1250Z-vlc-route-date-map.md).
+- Verified packaged JDK 25 worker → authenticated HTTP → Firestore emulator → API: exact Aena 87/128; POZ 17 December positive, all routes unknown on 18 December. Verified all coordinate joins and date/filter interactions with a DOM harness. Local emulator 6/6, worker 12/12, selected root 25/25, Checkstyle and OpenSpec strict pass. Legacy MCP Mockito self-attach and hosted browser access to local app were unavailable; no claims of independent full acceptance or deploy.

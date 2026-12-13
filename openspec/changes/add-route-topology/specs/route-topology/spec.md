@@ -122,3 +122,17 @@ The system SHALL provide deterministic geographic-distance candidates for airpor
 
 - **WHEN** a consumer requests airports within a configured distance of a destination airport or place
 - **THEN** the system returns candidates with calculated distance and does not claim public-transport connectivity unless separate ground-routing evidence exists
+
+
+### Requirement: Local VLC route map
+
+The local POC SHALL show the same known VLC destinations and positive dates as the REST
+API on an interactive map, clearly distinguishing observed flight days from absent data.
+The map SHALL NOT infer any flight availability from geometry or topology.
+
+#### Scenario: Query an interval with sparse date evidence
+
+- **WHEN** a caller selects an inclusive date interval
+- **THEN** a route with matched positive evidence is marked confirmed for the observed dates
+- **AND** other catalog routes remain visible as having no confirmed data, not as unavailable
+- **AND** destinations without coordinates remain visible in the accompanying list

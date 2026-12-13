@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirScan · Прямые рейсы из Валенсии</title>
+  <link rel="stylesheet" href="map.css">
+  <script type="module" src="map.js"></script>
+</head>
+<body>
+  <main>
+    <header><span class="kicker">AIRSCAN / VLC</span>
+      <h1>Куда лететь из Валенсии</h1>
+      <p>Каталог прямых направлений и подтверждённые даты. Без цен и пересадок.</p></header>
+    <form id="filters">
+      <label>С <input type="date" id="from" required></label>
+      <label>По <input type="date" id="to" required></label>
+      <button>Проверить даты</button>
+    </form>
+    <p id="status" role="status">Загружаю каталог…</p>
+    <section class="layout" aria-label="Маршруты">
+      <figure><svg id="map" viewBox="0 0 1064 590" role="img" aria-label="Карта прямых направлений из Валенсии"></svg>
+      <figcaption><span class="confirmed">● Дата подтверждена</span><span class="unknown">● Нет подтверждённых данных</span></figcaption></figure>
+      <aside><h2>Направления</h2><label>Найти <input type="search" id="filter" placeholder="Например, POZ"></label>
+        <ol id="destinations"></ol></aside>
+    </section>
+    <p class="note">Линии схематичные, не траектории самолётов. Отсутствие данных не означает, что рейсов нет.</p>
+    <footer>Геоданные: <a href="https://ourairports.com/data/">OurAirports</a>, <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</footer>
+  </main>
+</body>
+</html>

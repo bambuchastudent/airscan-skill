@@ -126,6 +126,61 @@ class WorkerPocIT {
   }
 
   @Test
+  void manualTopologyAndPositiveDatesUseAuthenticatedIdempotentWorkerPath() {
+    var client =
+        new WorkerPocClient(
+            URI.create("http://localhost:" + io.restassured.RestAssured.port),
+            bearer("worker-a").substring(7));
+    String hash = "c".repeat(64);
+    String topology =
+        """
+        {"kind":"vlc-topology-v1","capturedAt":"2026-12-13T12:00:00Z",
+        "sourceUrl":"https://www.aena.es/en/valencia/airlines-destinations/airport-destinations.html",
+        "sourceSha256":"%s","candidateCount":2,"dates":[],
+        "routes":[{"destination":"POZ","listedCarriers":["RYANAIR (RYR)"]},
+                  {"destination":"MUC","listedCarriers":["LUFTHANSA"]}]}
+        """
+            .formatted(hash);
+    String dates =
+        """
+        {"kind":"vlc-dates-v1","capturedAt":"2026-12-13T12:01:00Z",
+        "sourceUrl":"https://www.ryanair.com/ie/en/flights/flights-from-valencia-vlc-to-poznan",
+        "sourceSha256":"%s","candidateCount":1,"routes":[],
+        "dates":[{"destination":"POZ","carrier":"RYR","date":"2026-12-17"}]}
+        """
+            .formatted(hash);
+    given()
+        .contentType(ContentType.JSON)
+        .body(new WorkerProtocolResource.ManualRouteJobRequest("vlc-topology-v1"))
+        .post("/api/v1/worker/manual-vlc-jobs")
+        .then()
+        .statusCode(401);
+    for (var entry :
+        java.util.Map.of("vlc-topology-v1", topology, "vlc-dates-v1", dates).entrySet()) {
+      String job = client.seedManualVlcJob(entry.getKey()).path("jobId").asText();
+      String leaseId = client.lease(job).path("leaseId").asText();
+      var envelope =
+          new OutboxEnvelope(UUID.randomUUID().toString(), entry.getValue(), Instant.now());
+      assertEquals(client.submit(job, leaseId, envelope), client.submit(job, leaseId, envelope));
+    }
+    var body =
+        given()
+            .queryParam("origin", "VLC")
+            .queryParam("from", "2026-12-17")
+            .queryParam("to", "2026-12-17")
+            .get("/api/v1/routes/search")
+            .then()
+            .statusCode(200)
+            .extract()
+            .jsonPath();
+    assertEquals("PARTIAL", body.getString("dateCoverage"));
+    assertEquals("UNKNOWN", body.getString("destinations[0].availability"));
+    assertEquals("CONFIRMED", body.getString("destinations[1].availability"));
+    assertEquals(1, body.getList("destinations[1].confirmedDays").size());
+    given().get("/airscan-map/index.html").then().statusCode(200);
+  }
+
+  @Test
   void authenticationWrongPrincipalHeartbeatAndClassifiedFailure() {
     String job = runtime.service().seedSyntheticJob("poc-auth");
     var request = new WorkerProtocolResource.LeaseRequest(job);
