@@ -125,6 +125,58 @@ class AenaDomCatalogParserTest {
     assertEquals("UNKNOWN", result.routes().get(1).listedCarriers().get(0));
   }
 
+  // Independently written semantic markup; the actual Aena DOM stays private.
+  private String semanticExample() {
+    return """
+        <main><h1>Valencia Airport destinations</h1>
+          <p>Valencia Airport has a total of 2 destinations.</p>
+          <section role="table">
+            <header><ul role="row"><li role="columnheader">Airport of destination</li></ul></header>
+            <div class="inactive"><ul role="row">
+              <li role="cell"><span>Example hub (MUC)</span></li>
+              <li><div role="cell"><span>Aerolíneas</span><div role="list">
+                <span role="listitem"><a href="#"><span>Linked Airline</span></a></span>
+                <span role="listitem"><span>Unlinked Airline</span></span>
+              </div></div></li>
+            </ul></div>
+            <div><ul role="row">
+              <li role="cell">Example city (MIL) (TSF)</li>
+              <li><div role="cell"><span>Aerolíneas</span><div role="list"></div></div></li>
+            </ul></div>
+          </section>
+        </main>
+        """;
+  }
+
+  @Test
+  void importsSemanticRowsIncludingUnlinkedCarrierAndOffPageResults() {
+    var report = new AenaDomCatalogParser().parse(semanticExample());
+    assertEquals(2, report.advertisedCount());
+    assertEquals(2, report.sourceCandidateRows());
+    assertTrue(report.publishable(), report.diagnostics().toString());
+    assertEquals(
+        java.util.List.of("MUC", "TSF"),
+        report.routes().stream().map(AenaDomCatalogParser.Route::destination).toList());
+    assertEquals(
+        java.util.List.of("LINKED AIRLINE", "UNLINKED AIRLINE"),
+        report.routes().get(0).listedCarriers());
+    assertEquals(java.util.List.of("UNKNOWN"), report.routes().get(1).listedCarriers());
+  }
+
+  @Test
+  void accountsForMalformedSemanticRowAndDoesNotUseTheDestinationPicker() {
+    String html =
+        semanticExample()
+            .replace("Example hub (MUC)", "NO AIRPORT CODE")
+            .replace("<main>", "<main><select><option>Example hub (MUC)</option></select>");
+    var report = new AenaDomCatalogParser().parse(html);
+    assertEquals(2, report.sourceCandidateRows());
+    assertEquals(1, report.rejectedRows());
+    assertEquals(1, report.routes().size());
+    assertTrue(report.reconciled());
+    assertFalse(report.publishable());
+  }
+
   @Test
   void endToEndMainInvocationSavesStableAcceptedJson() throws Exception {
     Path input = temp.resolve("saved-from-browser.html");

@@ -35,3 +35,13 @@ Each run writes `vlc-<UTC-timestamp>-<source-hash-prefix>.json` in the given out
 The repository's `worker/src/test/resources/aena/vlc-browser-table-structural-example.html` is a **small, synthetic HTML structural model based on visible Aena labels** for deterministic offline coverage: destination, country, carrier links, repeated/city IATA, corruption, duplicates, unknown carrier and atomic output. It is **NOT a genuine capture of Aena's deployed DOM**. The older `vlc-sanitized-excerpt.txt` is likewise illustrative. Both are insufficient alone to accept OpenSpec 0.4.
 
 An actual human browser export is still needed to (a) identify the real selectors/card layout, (b) demonstrate end-to-end import of every visible source candidate, and (c) produce a **minimal copyright-conscious structural fixture** that retains the real Aena element hierarchy while redacting unnecessary text/data. Commit only such a minimal fixture if rights permit, and add a test using it. Until then 0.3/0.4 remain open despite CI passes. Do not invent original page markup or pretend a synthetic table is the real site.
+
+### Verification update: 2026-12-13
+
+A real English browser capture exposed a semantic ARIA table and carrier items without
+links; the earlier offline parser returned `PARTIAL` with no routes. The updated Java
+importer returned `COMPLETE` and matched all 87 airport codes and 128 carrier pairs from
+an independent count of that capture. The 87 is historical observation, not a configured
+expectation. See [verification evidence](agent/iterations/2026-12-13T1226Z-aena-rendered-semantic-table.md).
+The full capture and the genuine small excerpt are private; the checked-in semantic
+tests are independently authored and not a substitute for independent evidence review.

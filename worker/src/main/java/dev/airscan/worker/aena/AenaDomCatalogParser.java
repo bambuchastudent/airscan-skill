@@ -23,7 +23,7 @@ public final class AenaDomCatalogParser {
       Pattern.compile(
           "(?i)(?:total\\s+of|un\\s+total\\s+de)\\s+(\\d+)\\s+(?:destinations|destinos)");
   private static final Pattern HEADING =
-      Pattern.compile("(?i)^(?:airport destination|aeropuerto destino)$");
+      Pattern.compile("(?i)^(?:airport (?:of )?destination|aeropuerto (?:de )?destino)$");
   private static final Pattern AIRLINES =
       Pattern.compile("(?i)^(?:airlines|aerol[ií]neas)$");
   private static final String SOURCE = "https://www.aena.es/en/valencia/airlines-destinations/airport-destinations.html";
@@ -75,7 +75,30 @@ public final class AenaDomCatalogParser {
       diagnostics.add("Source advertised destination count not found");
     }
     List<Element> candidates = new ArrayList<>();
-    for (Element table : scope.select("table")) {
+    boolean semanticTableFound = false;
+    for (Element table : scope.select("[role=table]:not(table)")) {
+      var rows =
+          table.select("[role=row]").stream()
+              .filter(row -> row.closest("[role=table]") == table)
+              .toList();
+      boolean hasDestinationHeader =
+          rows.stream()
+              .flatMap(row -> row.select("[role=columnheader]").stream())
+              .anyMatch(header -> HEADING.matcher(header.text().strip()).matches());
+      if (hasDestinationHeader) {
+        if (semanticTableFound) {
+          diagnostics.add("Multiple recognized semantic destination tables");
+          continue;
+        }
+        semanticTableFound = true;
+        for (Element row : rows) {
+          if (row.select("[role=columnheader]").isEmpty()) {
+            candidates.add(row);
+          }
+        }
+      }
+    }
+    for (Element table : semanticTableFound ? new Elements() : scope.select("table")) {
       boolean match =
           table.select("th").stream()
               .anyMatch(h -> HEADING.matcher(h.text().strip()).matches());
@@ -87,7 +110,7 @@ public final class AenaDomCatalogParser {
         }
       }
     }
-    if (candidates.isEmpty()) {
+    if (!semanticTableFound && candidates.isEmpty()) {
       // Aena's rendered listing can use list cards rather than HTML table rows.
       // Identify the listing by its own destination-column heading: never parse
       // the similarly named airport dropdown filter as a route catalog.
@@ -124,7 +147,14 @@ public final class AenaDomCatalogParser {
     for (int i = 0; i < candidates.size(); i++) {
       Element row = candidates.get(i);
       Element destinationNode = null;
-      if ("tr".equals(row.normalName())) {
+      boolean semanticRow = "row".equals(row.attr("role")) && !"tr".equals(row.normalName());
+      if (semanticRow) {
+        destinationNode =
+            row.children().stream()
+                .filter(cell -> "cell".equals(cell.attr("role")))
+                .findFirst()
+                .orElse(null);
+      } else if ("tr".equals(row.normalName())) {
         destinationNode = row.selectFirst("td");
       } else {
         destinationNode = row.selectFirst("a,span,strong,h2,h3,h4");
@@ -171,7 +201,11 @@ public final class AenaDomCatalogParser {
         }
       }
       if (carriersField != null) {
-        for (Element carrier : carriersField.select("a,li,[data-airline],img[alt]")) {
+        // The deployed Aena table lists some airlines without an anchor (e.g. at MUC).
+        // One semantic list item is one label; do not merge neighboring carrier names.
+        String carrierSelector =
+            semanticRow ? "[role=list] > [role=listitem]" : "a,li,[data-airline],img[alt]";
+        for (Element carrier : carriersField.select(carrierSelector)) {
           String name = carrier.hasAttr("alt") ? carrier.attr("alt") : carrier.text();
           String normalized = name.strip().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
           if (!normalized.isEmpty()) {

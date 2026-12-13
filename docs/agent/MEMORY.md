@@ -1,5 +1,7 @@
 # AirScan Project Memory
 
+- **2026-12-13 Aena RT-1:** captured actual English browser-rendered DOM; the old parser returned 0/PARTIAL. The semantic-table fix imports all 87 destination identities and all 128 source-listed destination/carrier pairs for 32 labels on Java 25, with 12/12 worker tests. Raw evidence/excerpt are private, public test markup is independently authored. Tasks 0.3/0.4 are still awaiting independent review and exact-commit CI; PR #8 remains draft. See [iteration evidence](iterations/2026-12-13T1226Z-aena-rendered-semantic-table.md).
+
 This file is the curated durable memory for agents working on this repository. Keep it concise and factual. Update it when durable project state changes; use WORKLOG.md for chronology.
 
 ## 2026-10-26 RT-1 manual one-shot decision — independent source-DOM gate pending

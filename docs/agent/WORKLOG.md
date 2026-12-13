@@ -438,3 +438,9 @@ change complete/archive or begin Iteration 2 before that review.
 - The new tests use a **synthetic HTML representation**, not a captured copy of the actual Aena DOM. Neither 10 green worker tests nor the source-advertised count of 81 confirms that the current Aena page's true DOM elements are selected. `0.3` and `0.4` intentionally **unchecked**. Manual capture steps and Aena legal limitations are in `docs/aena-manual-import.md`. Source extraction/reproduction rights remain bounded to user's local manual operation, no redistribution claim.
 - Status: `NEEDS_REAL_AENA_DOM_EVIDENCE`. Request independent reviewer assess implementation plus remaining source fixture gate. Keep draft, no RT-2 or RT-3.
 
+
+## 2026-12-13T12:26Z — RT-1 live semantic table verification (Dot / local Qwen assistance)
+
+- Scope: add-route-topology 0.3/0.4, PR #8 baseline `7274200`; worker parser and regression tests only. Source is a browser-rendered local capture, never a new network acquisition path. See [iteration evidence](iterations/2026-12-13T1226Z-aena-rendered-semantic-table.md).
+- Verified baseline 0 and `PARTIAL`; new Java 25 CLI yields 87 and `COMPLETE`; exact reconciliation with an independent browser mapping: 87 airports, 32 labels, 128 pairs, no rejects or duplicates. Worker compile plus 12/12 JUnit PASS. OpenSpec 1.14.0 strict and diff whitespace checks PASS. Maven environment DNS failed; no local full CI run. Graphify/Serena not installed in this workspace; exact symbol references checked. No formal transition/model changed.
+- Full DOM, source-native excerpt and browser mapping stay private and untracked. Public automated tests use independently authored markup. Independent acceptance and CI pending; do not merge or start RT-2/RT-3.
