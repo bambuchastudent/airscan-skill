@@ -52,6 +52,9 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 - [x] 0.27 Implement user-triggered transfer from the official Aena origin to the loopback scanner without a file; verify origin/window checks and explicit confirmation via a synthetic Chromium fixture and the real staging API.
 - [ ] 0.28 Verify the installed bookmarklet from an actual Infovuelos tab in the user browser.
 
+- [x] 0.29 Prove VLC to BIO with live standard-form browser collection and at least two departure times from initially empty local AirScan storage.
+- [ ] 0.30 Wire the bounded collector to explicit scanner refresh with freshness, partial coverage and source errors visible; keep search model-free.
+
 ## 1. Domain and persistence after VLC POC
 
 - [ ] 1.1 Complete the broader airport, carrier, route, source, scan, and route-evidence domain contracts aligned with INV-ROUTE-001/002 and INV-EVIDENCE-001; verify unit tests cover canonical identity and invalid endpoint cases.
