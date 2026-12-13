@@ -176,6 +176,8 @@ are not used by the scanner. Empty dates remain unknown.
 
 ### Views on the Mac
 
+The day page is the default starting point: date, quick city/IATA filter, and expandable departure times. Use the map or price calendar when needed.
+
 - http://127.0.0.1:19480/airscan-map/index.html?day=2026-12-17 — click a route line for dated flights and available indicative fares, or an airport point for onward destinations.
 - http://127.0.0.1:19480/airscan-day/index.html — date → observed destinations → detailed flights.
 - http://127.0.0.1:19480/airscan-fares/index.html?destination=BIO&focus=2026-12-17&flex=3 — saved route/day calendar prices, ranked in the date window; never a live flight quote.
@@ -199,3 +201,9 @@ curl -fsS "$BASE/api/v1/routes/search?origin=VLC&from=2026-12-17&to=2026-12-17&d
 - For onward destinations only, use `/api/v1/airport-catalog?origin=BIO`; it does not confirm departures by date. `NOT_LOADED` is not an empty route network.
 
 Smoke check on the running Mac, 2026-12-13: Dec 17 VLC→BIO returned six published flight-number rows across four time slots in 93 ms. Dec 16 VLC→IBZ returned in 49 ms. Dec 27 VLC→BIO returned `UNCOVERED` / `UNKNOWN` rather than a no-flights claim. These are local response timings, not a service-level guarantee. If the Mac is unreachable, report that rather than substituting unverified data.
+
+## Private web replica
+
+The phone preview runs on a private Sites Worker. It does **not** run Java, the Firestore emulator or Chrome. Java remains authoritative on the Mac. The collector writes locally; the verified exporter then writes one complete 14-day window to cloud storage over outbound HTTPS. No inbound port or tunnel to the Mac is needed. The website continues reading its last successful window when the Mac is asleep or disconnected. It shows the data timestamp, never guesses coverage, and does not publish private archive content.
+
+The hosted API mirrors the read-only route, date, onward and indicative-fare endpoints described above. Writes require both private service access and a separately configured synchronization key. A failed or partial capture never replaces the previous cloud window. The full window observed on 13 December contained **2,205 current displayed observations** across 13–26 December, after three exact unknown-carrier fallbacks were suppressed; older local observations were not copied nor deleted. Today's Aena list can be rolling rather than a full historical day. Live booking prices and seat availability are not part of this deployment.

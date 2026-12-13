@@ -22,3 +22,6 @@ footer{margin-top:24px;font-size:13px}
 }
 
 select{font:inherit;min-height:44px;padding:0 10px;border-radius:8px;max-width:100%}.fare-link{display:inline-block;margin:0 0 15px 40px}.fare-card{background:canvas;padding:12px 14px;border:1px solid #8494a6;border-radius:8px;margin:9px 0}.fare-card p{margin:6px 0}.fare-card strong{display:block;font-size:19px}
+
+#direction-filter{flex:1 1 270px;min-width:0;width:100%;box-sizing:border-box}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

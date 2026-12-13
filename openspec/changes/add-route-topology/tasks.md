@@ -70,6 +70,9 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 
 - [ ] 0.41 Distinguish an authoritative complete day from rolling/current or partial captures before replacing disappeared services; never delete from partial evidence.
 - [x] 0.42 Document and smoke-test the read-only local digest contract: inclusive dates, optional destination, observed departures with capture time, unknown/partial coverage, and the separately labelled indicative fare and onward-catalog APIs. See [the digest quickstart](../../../docs/vlc-local-prototype.md#read-only-api-for-a-quick-flight-digest).
+- [x] 0.43 Make the day page the default flow: date, city/IATA filter and expandable rows; keep map and indicative calendar linked; verify Bilbao and Ibiza on the running API.
+- [x] 0.44 Publish an owner-only web read replica with map, timestamp and all 14 dates from a single verified AirScan collection; prove cloud read-back, unknown coverage, indicative fare separation, and rejection of unauthenticated writes.
+- [ ] 0.45 Verify the first scheduled end-to-end synchronization, including failed capture retention and cross-month date windows.
 
 ## 1. Domain and persistence after VLC POC
 

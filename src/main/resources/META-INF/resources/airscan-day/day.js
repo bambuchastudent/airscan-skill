@@ -6,10 +6,10 @@
   const directions = document.getElementById('directions');
   let abortCtrl = null;
 
-  // Initial date: today in Madrid timezone, YYYY-MM-DD
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date());
+  const { madridDay, matches } = window.AirScanDay;
+  const today = madridDay();
+  const filter = document.getElementById('direction-filter');
+  let view = null;
   dayInput.value = today;
 
   // Fetch airports map (code → [lat, lng, label])
@@ -38,20 +38,26 @@
     abortCtrl = new AbortController();
     const request = abortCtrl;
 
+    view = null;
     report.textContent = 'Загружаю расписание…';
     directions.replaceChildren();
 
     const url = `/api/v1/routes/search?origin=VLC&from=${date}&to=${date}`;
     fetch(url, { signal: request.signal })
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(async data => { await mapReady; if (abortCtrl === request) render(data.destinations || [], date); })
+      .then(async data => { await mapReady; if (abortCtrl === request) {
+        view = { data, date };
+        render(data, date);
+      } })
       .catch(err => {
         if (err.name === 'AbortError' || abortCtrl !== request) return;
         report.textContent = 'Не удалось прочитать расписание из AirScan.';
       });
   }
 
-  function render(destinations, date) {
+  function render(data, date) {
+    directions.replaceChildren();
+    const destinations = data.destinations || [];
 
     // Filter non-empty, sort by label
     const entries = destinations
@@ -63,17 +69,24 @@
       .sort((a, b) => a.label.localeCompare(b.label));
 
     if (!entries.length) {
-      const p = document.createElement('p');
-      p.textContent = 'На эту дату данные не загружены.';
-      directions.appendChild(p);
+      report.textContent = data.dateCoverage === 'UNCOVERED'
+        ? 'На эту дату расписание ещё не загружено. Попробуй другую дату.'
+        : 'В загруженных данных нет подтверждённых вылетов на эту дату.';
       return;
     }
+    const visible = entries.filter(entry => matches(entry, filter.value));
 
     const rows = entries.flatMap(e => e.confirmedDays);
     const latest = rows.map(r => r.source?.capturedAt).filter(Boolean).sort().at(-1);
     const stamp = latest ? new Intl.DateTimeFormat('ru', {timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(latest)) : '';
     report.textContent = `Направлений: ${entries.length} · Номеров рейсов: ${rows.length}` + (stamp ? ' · Снимок: '+stamp : '') + (rows.some(r=>r.source?.stale)?' · Есть устаревшие данные.':'');
-    entries.forEach(entry => {
+    if (filter.value.trim()) report.textContent += ` · Найдено: ${visible.length}`;
+    if (!visible.length) {
+      const p = document.createElement('p');
+      p.textContent = 'Не нашёл такого направления в расписании на эту дату.';
+      directions.appendChild(p);
+    }
+    visible.forEach(entry => {
       const details = document.createElement('details');
       const summary = document.createElement('summary');
       summary.textContent = (entry.label === entry.destination ? entry.destination : `${entry.label} (${entry.destination})`) + ` · ${entry.confirmedDays.length}`;
@@ -93,7 +106,7 @@
       const fares = document.createElement('a');
       fares.className='fare-link';
       fares.textContent='Сравнить цены по датам';
-      fares.href='../airscan-fares/index.html?destination='+encodeURIComponent(entry.destination);
+      fares.href='../airscan-fares/index.html?'+new URLSearchParams({ destination: entry.destination, focus: date, flex: '3' });
       details.appendChild(fares);
       directions.appendChild(details);
     });
@@ -102,6 +115,7 @@
   // Event listeners
   form.addEventListener('submit', e => { e.preventDefault(); runSearch(); });
   dayInput.addEventListener('change', runSearch);
+  filter.addEventListener('input', () => { if (view) render(view.data, view.date); });
 
   // Read ?day= from URL if present, else use today
   const params = new URLSearchParams(location.search);
