@@ -219,3 +219,8 @@ The same localhost app serves a lightweight map backed by the REST queries, not 
 second copy of the catalog. Airport locations and land outlines come from public-domain
 datasets; absent coordinates stay visible in the list. Map lines are schematic, not flight
 tracks. No hosted deployment, map tiles or external requests at runtime.
+
+Destination selection lives below the map at every screen width. Catalog requests are
+independent of map assets; missing geometry falls back to a text list and status.
+The private offline preview is a snapshot, not an API deployment. It includes a
+pre-rendered map and list so a viewer that disables JavaScript can still show the data.

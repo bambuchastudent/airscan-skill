@@ -73,3 +73,8 @@ tracks. Location data is [OurAirports public domain](https://ourairports.com/dat
 subset (source SHA-256 `64efa8612eb5b762d6e51554ed81c185be28513ece439704f20fc7a14e2feb9a`);
 land is simplified/projected [Natural Earth 1:110m public-domain land](https://www.naturalearthdata.com/about/terms-of-use/)
 (source SHA-256 `9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9`).
+
+On mobile and desktop, the searchable destination list is directly below the map. Selecting a
+destination highlights its line and displays its status. The list still works if map assets fail.
+To check the selector with synthetic fixture data, make jsdom 26 available on Node's module path and run
+`node scripts/verify-route-map.cjs`.

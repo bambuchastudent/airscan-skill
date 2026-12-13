@@ -136,3 +136,9 @@ The map SHALL NOT infer any flight availability from geometry or topology.
 - **THEN** a route with matched positive evidence is marked confirmed for the observed dates
 - **AND** other catalog routes remain visible as having no confirmed data, not as unavailable
 - **AND** destinations without coordinates remain visible in the accompanying list
+
+#### Scenario: Destination selection below the map
+- **WHEN** a VLC catalog is available
+- **THEN** the page SHALL place a searchable destination list below the map at every viewport width
+- **AND** choosing a list entry SHALL show its flight-date status and highlight its line when coordinates are available
+- **AND** a failure to load map assets SHALL NOT make the destination list unavailable

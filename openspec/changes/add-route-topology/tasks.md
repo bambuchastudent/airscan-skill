@@ -31,8 +31,9 @@
 ### RT-4 — local prototype map
 
 - [ ] 0.16 Add a localhost browser page that consumes the same REST catalog and inclusive date query, plots VLC and its destinations using attributed public-domain coordinates, and distinguishes confirmed dates from no data. Verify the browser joins coordinates, changes interval, and keeps unknown destinations visible without claiming no flights.
+- [x] 0.17 Put a searchable destination selector below the map; test selection on desktop/mobile and the list fallback when geometry cannot load.
 
-Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/iterations/2026-12-13T1250Z-vlc-route-date-map.md). Map DOM checks pass; visual browser/device verification and the RT-2/RT-3 review gates remain open.
+Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/iterations/2026-12-13T1250Z-vlc-route-date-map.md). Selector passed DOM and Chromium at 390 and 1366 px; physical-device verification and the RT-2/RT-3 review gates remain open.
 
 ## 1. Domain and persistence after VLC POC
 
@@ -63,4 +64,4 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 
 ## Milestone ordering constraint
 
-After tasks 0.1–0.16 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.
+After tasks 0.1–0.17 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.

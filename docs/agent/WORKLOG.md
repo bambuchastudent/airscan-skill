@@ -455,3 +455,8 @@ change complete/archive or begin Iteration 2 before that review.
 
 - Added manual topology/positive-date payloads and local REST plus map under OpenSpec add-route-topology. See [iteration evidence](iterations/2026-12-13T1250Z-vlc-route-date-map.md).
 - Verified packaged JDK 25 worker → authenticated HTTP → Firestore emulator → API: exact Aena 87/128; POZ 17 December positive, all routes unknown on 18 December. Verified all coordinate joins and date/filter interactions with a DOM harness. Local emulator 6/6, worker 12/12, selected root 25/25, Checkstyle and OpenSpec strict pass. Legacy MCP Mockito self-attach and hosted browser access to local app were unavailable; no claims of independent full acceptance or deploy.
+
+### 2026-12-13T1300Z — Dot, destination selector (OpenSpec 0.17)
+- Move destination search and list below the SVG, preserve date semantics and show the selected status. Separate geometry loading from the catalog.
+- PASS: OpenSpec strict, Node syntax, diff whitespace, synthetic DOM selector with failed geometry, saved HTTP response DOM with 87 routes and Dec 17/18 checks. Chromium 131 at 390/1366 px verified POZ selection, route highlight, date-status update, no horizontal overflow; map asset 404 preserved search/selection. Offline attachment still rendered a static map and 87 directions with JavaScript disabled.
+- UI-only change; no invariant or formal-model changes. Graphify/Serena not installed on this executor; checked REST resource and all affected HTML/JS/CSS references directly. No real Android ChatGPT verification, merge, or public deployment. RT-2/RT-3 independent Qwen review remains separate.
