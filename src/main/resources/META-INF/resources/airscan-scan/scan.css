@@ -1,0 +1,8 @@
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+form #city{min-width:min(100%,255px)}button:disabled{opacity:.55;cursor:default}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:12px;margin:12px 0 24px}
+#results article{min-width:0;background:var(--panel);border:1px solid #2c455d;border-radius:12px;padding:12px}
+#results h2{margin:0 0 6px;font-size:1.04rem}#results ul{list-style:none;padding:0;margin:0}
+#results li{display:grid;grid-template-columns:minmax(5.3rem,auto) minmax(0,1fr);gap:8px;padding:7px 0;overflow-wrap:anywhere}
+#results li:last-child{border-bottom:0}#results .flight-tag{font-variant-numeric:tabular-nums;color:var(--accent)}
+#results .muted{color:var(--muted)}

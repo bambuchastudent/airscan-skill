@@ -1,5 +1,6 @@
 package dev.airscan.application.route;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -38,7 +39,13 @@ public record VlcBatch(
 
   public record Route(String destination, List<String> listedCarriers) {}
 
-  public record DateRow(String destination, String carrier, String date) {}
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  public record DateRow(
+      String destination, String carrier, String date, String flightNumber, String departureTime) {
+    DateRow(String destination, String carrier, String date) {
+      this(destination, carrier, date, null, null);
+    }
+  }
 
   public static boolean supported(String kind) {
     return TOPOLOGY.equals(kind) || DATES.equals(kind) || INFOVUELOS.equals(kind);
@@ -127,15 +134,29 @@ public record VlcBatch(
           String airport = airport(row);
           String carrier = text(row, "carrier", 120).strip();
           LocalDate day = LocalDate.parse(text(row, "date", 10));
-          if (row.size() != 3
+          boolean detailed = row.size() == 5;
+          String flight = detailed ? text(row, "flightNumber", 9) : null;
+          String time = detailed ? text(row, "departureTime", 5) : null;
+          if ((!detailed && row.size() != 3)
+              || (detailed
+                  && (!flight.matches("[A-Z0-9]{2,3}[0-9]{1,5}[A-Z]?")
+                      || !time.matches("(?:[01][0-9]|2[0-3]):[0-5][0-9]")))
               || carrier.equals("-")
               || carrier.chars().anyMatch(Character::isISOControl)
               || day.isBefore(captureDay)
               || day.isAfter(captureDay.plusDays(14))) {
             throw invalid();
           }
-          String identity = airport + ":" + day + ":" + carrier.toUpperCase(Locale.ROOT);
-          if (output.put(identity, new DateRow(airport, carrier, day.toString())) != null) {
+          String identity =
+              airport
+                  + ":"
+                  + day
+                  + ":"
+                  + carrier.toUpperCase(Locale.ROOT)
+                  + ":"
+                  + (flight == null ? "" : flight);
+          if (output.put(identity, new DateRow(airport, carrier, day.toString(), flight, time))
+              != null) {
             throw invalid();
           }
         }

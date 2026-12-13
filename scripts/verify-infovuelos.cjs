@@ -12,12 +12,14 @@ const doc=new JSDOM('<input id="Salidasen la red Aena:" value="Valencia">'
   + '<input id="fecha" value="14/12/2026 - 15/12/2026">'
   + '<div id="infovuelos-info">20 vuelos con las características buscadas Desde 14/12/2026 hasta 15/12/2026</div>'
   + '<div class="listado"><div class="day separador">14/12/2026</div>'
-  + row("ABC10","Example Air","BBB")+row("ABC11","Example Air","BBB")
+  + row("ABC10","Example Air","BBB")+row("ABC10","Example Air","BBB")
   + row("ABC99","Not a positive","CCC","Cancelado")+row("XYZ12","Partner Air","BBB")
-  + '<div class="day separador">15/12/2026</div>'+row("ABC13","Example Air","DDD")+'</div>').window.document;
+  + '</div><div class="listado"><div class="day separador">15/12/2026</div>'+row("ABC13","Example Air","DDD")+'</div>').window.document;
 const result=collect(doc,source,new Date("2026-12-13T20:01:00Z"));
 assert.deepEqual([result.reportedRows,result.renderedRows,result.skippedRows,result.collapsedRows,result.dates.length],[20,5,1,1,3]);
 assert.equal(result.coverage,"POSITIVE_ONLY");
+assert.deepEqual(result.dates.map(r=>[r.flightNumber,r.departureTime]),
+  [["ABC10","21:08"],["XYZ12","21:08"],["ABC13","21:08"]]);
 assert.deepEqual(result.dates.map(r=>[r.destination,r.carrier,r.date]),
   [["BBB","Example Air","2026-12-14"],["BBB","Partner Air","2026-12-14"],["DDD","Example Air","2026-12-15"]]);
 assert.throws(()=>collect(doc,"https://www.aena.es/es/otra.html"));

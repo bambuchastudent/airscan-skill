@@ -157,3 +157,15 @@ The date horizon SHALL NOT exceed fourteen days from the Valencia-local capture 
 - **WHEN** a route matches the selected dates
 - **THEN** the map SHALL show the airline displayed by the date source, separately from route-catalog airlines
 - **AND** it SHALL NOT infer the operating carrier, count physical flights from codeshares, or claim seats are available.
+
+### Requirement: Search destination schedules in the existing AirScan interface
+Without requiring a map, a user SHALL be able to enter a supported city or airport code
+and a date interval. The result SHALL show one group per local date with the observed
+airlines, numbers and local departure times where the source exposes them. Existing
+date-only observations SHALL stay valid and SHALL NOT be assigned invented times.
+Undated results SHALL be shown as unknown. Code-share listings are not physical-flight counts.
+
+#### Scenario: Infovuelos has more than one day container
+- **WHEN** a manually rendered table contains multiple day groups
+- **THEN** the exporter SHALL read each group with its own heading
+- **AND** SHALL NOT inherit a date from another group, skip later groups or claim broader coverage.

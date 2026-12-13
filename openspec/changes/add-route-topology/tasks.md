@@ -34,6 +34,9 @@
 - [x] 0.17 Put a searchable destination selector below the map; test selection on desktop/mobile and the list fallback when geometry cannot load.
 - [x] 0.18 Import explicitly loaded VLC departure observations from the Infovuelos browser view; retain provenance and never infer no flights from partial data.
 - [x] 0.19 Show source-listed airline names and distinguish date evidence from the topology carrier catalog on the map.
+- [x] 0.20 Fix Infovuelos export for multiple date containers and preserve optional number/time; verify a real multi-day departure result.
+- [x] 0.21 Provide an independent city/IATA and date schedule search in the same AirScan server; add a browser acceptance check for Bilbao and the selected week.
+
 
 
 Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/iterations/2026-12-13T1250Z-vlc-route-date-map.md). Selector passed DOM and Chromium at 390 and 1366 px; physical-device verification and the RT-2/RT-3 review gates remain open.
@@ -67,4 +70,4 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 
 ## Milestone ordering constraint
 
-After tasks 0.1–0.19 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.
+After tasks 0.1–0.21 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.

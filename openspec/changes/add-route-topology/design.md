@@ -237,3 +237,11 @@ the service validates normalized rows, source URL and Valencia-local date bounds
 Ryanair evidence remains compatible. The date UI distinguishes Aena schedule evidence from
 airline observations and topology carrier names. No historic rows, raw snapshots, or
 operational records are published to the repository. No longer-horizon source in this change.
+
+The same localhost AirScan includes an independent schedule view (not a map mode). It resolves
+the typed city from existing airport names, accepts IATA directly, and groups the existing REST
+search results by civil date. Optional paired flight number and displayed local time extend only
+Infovuelos observations; older date-only rows remain readable and unchanged when serialized.
+Distinct numbers remain distinct listings, even when day/time match. The map summarizes by
+day and source-labelled carrier to preserve its universal route overview. The exporter iterates
+all independent .listado blocks, resetting the current day for each before validating rows.

@@ -151,4 +151,44 @@ class VlcCatalogTest {
             VlcBatch.parse(
                 infovuelos("[" + row + "," + row.replace("Example", "EXAMPLE") + "]", 2)));
   }
+
+  @Test
+  void preservesTimesAndDistinctFlightNumbersInSelectedDestination() {
+    var top =
+        VlcBatch.parse(
+            topology(
+                "2026-12-13T10:00:00Z",
+                """
+        [{"destination":"AMS","listedCarriers":["KLM"]},
+         {"destination":"ORY","listedCarriers":["VUELING"]}]
+        """,
+                2));
+    var schedule =
+        VlcBatch.parse(
+            infovuelos(
+                """
+        [{"destination":"AMS","carrier":"Example Air","date":"2026-12-14",
+          "flightNumber":"ABC424","departureTime":"17:10"},
+         {"destination":"AMS","carrier":"Example Air","date":"2026-12-14",
+          "flightNumber":"ABC425","departureTime":"18:00"},
+         {"destination":"AMS","carrier":"Example Air","date":"2026-12-14"}]
+        """,
+                3));
+    var all =
+        VlcCatalog.query(
+                List.of(top, VlcBatch.parse(schedule.canonical())),
+                RouteSearchQuery.parse("VLC", "2026-12-14", "2026-12-15"),
+                Instant.parse("2026-12-14T05:00:00Z"))
+            .orElseThrow();
+    var ams = VlcCatalog.forDestination(all, "AMS").orElseThrow();
+    assertEquals(1, ams.destinations().size());
+    assertEquals(
+        List.of("ABC424", "ABC425"),
+        ams.destinations().getFirst().confirmedDays().stream()
+            .map(VlcCatalog.FlightDay::flightNumber)
+            .toList());
+    assertEquals("17:10", ams.destinations().getFirst().confirmedDays().getFirst().departureTime());
+    assertEquals("UNCOVERED", VlcCatalog.forDestination(all, "ORY").orElseThrow().dateCoverage());
+    assertTrue(VlcCatalog.forDestination(all, "AAA").isEmpty());
+  }
 }

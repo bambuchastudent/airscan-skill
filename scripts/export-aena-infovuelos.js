@@ -19,39 +19,42 @@
     }
     const match = /^(\d+) vuelos con las características buscadas Desde (\d{2}\/\d{2}\/\d{4}) hasta (\d{2}\/\d{2}\/\d{4})/u
       .exec(clean(doc.querySelector("#infovuelos-info")?.textContent));
-    const list = doc.querySelector(".listado");
-    if (!match || !list) throw Error("Результаты Aena ещё не загружены.");
+    const lists = doc.querySelectorAll(".listado");
+    if (!match || lists.length === 0) throw Error("Результаты Aena ещё не загружены.");
     const from = iso(match[2]), to = iso(match[3]);
     const input = clean(doc.getElementById("fecha")?.value);
     if (input !== match[2] + " - " + match[3] || from > to) {
       throw Error("После изменения дат нажми Buscar и дождись новой таблицы.");
     }
     const dates = new Map();
-    let day = "", renderedRows = 0, skippedRows = 0, collapsedRows = 0;
-    for (const element of list.children) {
-      if (element.matches(".day.separador")) {
-        day = iso(element.textContent);
-        continue;
+    let renderedRows = 0, skippedRows = 0, collapsedRows = 0;
+    for (const list of lists) {
+      let day = "";
+      for (const element of list.children) {
+        if (element.matches(".day.separador")) {
+          day = iso(element.textContent);
+          continue;
+        }
+        if (!element.matches(".fila")) continue;
+        const row = element.querySelector(".desktop .linea.micro");
+        if (!row || !day || day < from || day > to) throw Error("Структура расписания Aena изменилась.");
+        renderedRows++;
+        const destination = /\(([A-Z]{3})\)$/u.exec(clean(row.querySelector(".origen-destino")?.textContent))?.[1];
+        const carrier = clean(row.querySelector(".comp img")?.alt) || clean(row.querySelector(".comp")?.textContent);
+        const flight = clean(row.querySelector(".vuelo")?.textContent).replace(/\s+/gu,"");
+        const time = clean(row.querySelector(".hora span")?.textContent);
+        const status = clean(row.querySelector(".estadovuelo")?.textContent);
+        if (!destination || destination === "VLC" || !carrier || carrier === "-"
+            || !/^[A-Z0-9]{2,3}\s*\d{1,5}[A-Z]?$/u.test(flight)
+            || !/^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(time)
+            || /cancel|anulad/u.test(status.toLowerCase())) {
+          skippedRows++;
+          continue;
+        }
+        const identity=destination + ":" + day + ":" + carrier.toUpperCase() + ":" + flight;
+        if (dates.has(identity)) collapsedRows++;
+        else dates.set(identity, {destination, carrier, date:day, flightNumber:flight, departureTime:time});
       }
-      if (!element.matches(".fila")) continue;
-      const row = element.querySelector(".desktop .linea.micro");
-      if (!row || !day || day < from || day > to) throw Error("Структура расписания Aena изменилась.");
-      renderedRows++;
-      const destination = /\(([A-Z]{3})\)$/u.exec(clean(row.querySelector(".origen-destino")?.textContent))?.[1];
-      const carrier = clean(row.querySelector(".comp img")?.alt) || clean(row.querySelector(".comp")?.textContent);
-      const flight = clean(row.querySelector(".vuelo")?.textContent);
-      const time = clean(row.querySelector(".hora span")?.textContent);
-      const status = clean(row.querySelector(".estadovuelo")?.textContent);
-      if (!destination || destination === "VLC" || !carrier || carrier === "-"
-          || !/^[A-Z0-9]{2,3}\s*\d{1,5}[A-Z]?$/u.test(flight)
-          || !/^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(time)
-          || /cancel|anulad/u.test(status.toLowerCase())) {
-        skippedRows++;
-        continue;
-      }
-      const identity=destination + ":" + day + ":" + carrier.toUpperCase();
-      if (dates.has(identity)) collapsedRows++;
-      else dates.set(identity, {destination, carrier, date:day});
     }
     const reportedRows = Number(match[1]);
     if (renderedRows > reportedRows || dates.size === 0 || dates.size > 500) {

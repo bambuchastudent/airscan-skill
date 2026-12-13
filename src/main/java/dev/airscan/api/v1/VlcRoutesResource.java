@@ -29,7 +29,8 @@ public class VlcRoutesResource {
   public VlcCatalog.Catalog search(
       @QueryParam("origin") String origin,
       @QueryParam("from") String from,
-      @QueryParam("to") String to) {
+      @QueryParam("to") String to,
+      @QueryParam("destination") String destination) {
     requireVlc(origin);
     RouteSearchQuery interval;
     try {
@@ -37,7 +38,14 @@ public class VlcRoutesResource {
     } catch (IllegalArgumentException invalid) {
       throw new WebApplicationException("Invalid inclusive date interval", 400);
     }
-    return query(interval);
+    if (destination != null && !destination.matches("[A-Z]{3}")) {
+      throw new WebApplicationException("Expected destination IATA code", 400);
+    }
+    VlcCatalog.Catalog result = query(interval);
+    return destination == null
+        ? result
+        : VlcCatalog.forDestination(result, destination)
+            .orElseThrow(() -> new NotFoundException("Destination not in local catalog"));
   }
 
   private VlcCatalog.Catalog query(RouteSearchQuery range) {

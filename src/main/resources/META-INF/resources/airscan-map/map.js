@@ -45,11 +45,11 @@ function render() {
     if ($("only-scheduled").checked && !confirmed) continue;
     const active=selected===route.destination;
     const color=active?"#ffcd72":confirmed?"#5ce8c3":"#829db6";
-    const dates=route.confirmedDays.map(d => {
+    const dates=[...new Set(route.confirmedDays.map(d => {
       const company=d.carrier==="RYR"?"Ryanair":d.carrier;
       const provider=d.source.url?.startsWith("https://www.aena.es/")?"Aena":"авиакомпания";
       return d.date+" · "+company+" ("+provider+(d.source.stale?", снимок устарел":"")+")";
-    }).join(", ");
+    }))].join(", ");
     const carriers=route.listedCarriers?.join(", ");
     const details=dates || "Нет подтверждённых дат";
     const visible = !filter || [route.destination,label].some(x=>x.toLocaleLowerCase().includes(filter));

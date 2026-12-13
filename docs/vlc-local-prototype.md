@@ -103,3 +103,12 @@ Infovuelos has a short (up to 14 days) horizon; missing/unloaded/filtered/cancel
 prove no flights. The importer takes up to 500 distinct positive route/date/carrier observations per
 export; split a larger import into narrower date ranges. An airline listed alongside a codeshare is
 not necessarily the operating carrier. The map shows schedules, not seats, quotes, or prices.
+
+## Search by city without the map
+
+Open [AirScan's schedule search](http://127.0.0.1:8080/airscan-scan/index.html).
+Enter **Bilbao** or **BIO**, select an inclusive date interval, and click **Найти рейсы**.
+The same route API supports narrowing the result by destination=BIO; the map remains a
+general catalog overview. Days without evidence are shown as unknown. Departure times are
+local, and separate codeshare numbers are listings, not distinct physical flights.
+The live smoke example used a private Aena export for Dec 14–20; nothing is fetched in the background.

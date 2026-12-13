@@ -15,7 +15,8 @@ import java.util.TreeMap;
 public final class VlcCatalog {
   public record Source(String url, String capturedAt, String sha256, boolean stale) {}
 
-  public record FlightDay(String date, String carrier, Source source) {}
+  public record FlightDay(
+      String date, String carrier, Source source, String flightNumber, String departureTime) {}
 
   public record Destination(
       String routeId,
@@ -59,12 +60,18 @@ public final class VlcCatalog {
                       if (route.destination().equals(row.destination())
                           && range.includes(LocalDate.parse(row.date()))) {
                         days.putIfAbsent(
-                            row.date() + ":" + carrierKey(row.carrier()),
+                            row.date()
+                                + ":"
+                                + carrierKey(row.carrier())
+                                + ":"
+                                + (row.flightNumber() == null ? "" : row.flightNumber()),
                             new FlightDay(
                                 row.date(),
                                 row.carrier(),
                                 source(
-                                    batch, now, VlcBatch.INFOVUELOS.equals(batch.kind()) ? 1 : 7)));
+                                    batch, now, VlcBatch.INFOVUELOS.equals(batch.kind()) ? 1 : 7),
+                                row.flightNumber(),
+                                row.departureTime()));
                       }
                     }
                   }
@@ -75,7 +82,7 @@ public final class VlcCatalog {
                         route.destination(),
                         route.listedCarriers(),
                         range == null ? "NOT_REQUESTED" : days.isEmpty() ? "UNKNOWN" : "CONFIRMED",
-                        List.copyOf(days.values())));
+                        preferDetailed(days)));
               }
               return new Catalog(
                   "VLC",
@@ -90,6 +97,35 @@ public final class VlcCatalog {
                           : "UNCOVERED",
                   List.copyOf(destinations));
             });
+  }
+
+  public static Optional<Catalog> forDestination(Catalog all, String destination) {
+    return all.destinations().stream()
+        .filter(d -> d.destination().equals(destination))
+        .findFirst()
+        .map(
+            row ->
+                new Catalog(
+                    all.origin(),
+                    all.topologyCoverage(),
+                    all.topologySource(),
+                    all.from(),
+                    all.to(),
+                    row.confirmedDays().isEmpty() ? "UNCOVERED" : "PARTIAL",
+                    List.of(row)));
+  }
+
+  private static List<FlightDay> preferDetailed(TreeMap<String, FlightDay> days) {
+    var detailed = new java.util.HashSet<String>();
+    days.values().stream()
+        .filter(d -> d.flightNumber() != null)
+        .forEach(d -> detailed.add(d.date() + ":" + carrierKey(d.carrier())));
+    return days.values().stream()
+        .filter(
+            d ->
+                d.flightNumber() != null
+                    || !detailed.contains(d.date() + ":" + carrierKey(d.carrier())))
+        .toList();
   }
 
   private static String carrierKey(String carrier) {

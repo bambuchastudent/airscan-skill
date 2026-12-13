@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirScan · Поиск рейсов из Валенсии</title>
+  <link rel="stylesheet" href="../airscan-map/map.css">
+  <link rel="stylesheet" href="scan.css">
+  <script defer src="scan.js"></script>
+</head>
+<body>
+  <main>
+    <nav><span class="kicker">AIRSCAN / VLC</span> <a href="../airscan-map/index.html">Карта направлений</a></nav>
+    <header>
+      <h1>Рейсы из Валенсии</h1>
+      <p>Выбери город и даты. Покажу строки загруженного расписания, без цен и наличия мест.</p>
+    </header>
+    <form id="query">
+      <label>Куда <input required id="city" list="airports" autocomplete="off" placeholder="Например, Bilbao или BIO"></label>
+      <datalist id="airports"></datalist>
+      <label>С <input required type="date" id="from"></label>
+      <label>По <input required type="date" id="to"></label>
+      <button id="submit" disabled>Найти рейсы</button>
+    </form>
+    <p id="status" role="status">Загружаю список направлений…</p>
+    <section id="results" aria-label="Расписание"></section>
+    <footer>Время местное, Валенсия. Разные номера могут относиться к одному рейсу. Если строк нет, это не означает, что рейсов нет.
+      <a href="https://www.aena.es/es/infovuelos.html">Расписание Aena</a>
+    </footer>
+  </main>
+</body>
+</html>
