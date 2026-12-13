@@ -6,7 +6,8 @@
   <title>AirScan · Поиск рейсов из Валенсии</title>
   <link rel="stylesheet" href="../airscan-map/map.css">
   <link rel="stylesheet" href="scan.css">
-  <script defer src="scan.js"></script>
+  <script defer src="receive-aena-snapshot.js?v=1"></script>
+  <script defer src="scan.js?v=2"></script>
 </head>
 <body>
   <main>
@@ -24,7 +25,11 @@
     </form>
     <details id="aena-panel" hidden>
       <summary>Импортировать расписание Aena</summary>
-      <p>Выбери JSON из выгрузки Infovuelos для вылетов из Валенсии. Сохраняются только строки, которые были загружены на табло.</p>
+      <p id="aena-direct-help" hidden>Один раз перетащи ссылку в панель закладок. Затем <a href="https://www.aena.es/es/infovuelos.html" target="_blank" rel="noopener noreferrer">открой табло Aena</a>, выполни поиск вылетов из Валенсии и нажми эту закладку на странице с результатами.</p>
+      <p id="aena-bookmarklet-row" hidden><a id="aena-bookmarklet">Передать рейсы в AirScan</a></p>
+      <p id="aena-direct-status" role="status"></p>
+      <button id="aena-direct-submit" type="button" hidden>Подтвердить импорт из Aena</button>
+      <p>Или выбери JSON из Infovuelos. Сохраняются только строки, которые были загружены на табло.</p>
       <form id="aena-upload">
         <label>Снимок Infovuelos <input id="aena-file" type="file" accept=".json,application/json" required></label>
         <button id="aena-submit">Импортировать</button>

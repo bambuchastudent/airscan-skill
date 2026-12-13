@@ -275,3 +275,8 @@ The local UI uses a distinct server-asserted principal with the existing job/lea
 path, not the public bearer-authenticated worker endpoint or a browser-held credential.
 Duplicate source hashes return the previous status without seeding another job. This is
 not unattended collection, global configuration, a provider integration or a cloud endpoint.
+
+
+### User-triggered direct Aena transfer
+
+A local scanner link installs a bookmarklet compiled from the same existing validator and exporter, with a different delivery callback. The bookmarklet only captures already rendered rows after an explicit click on the official Spanish Infovuelos page. It opens the local scanner and sends the normalized snapshot via an origin- and window-pinned message handshake. The URL carries a mode marker only. The scanner shows a pending snapshot and does not upload until explicitly confirmed. The existing loopback import guard and backend validation still apply. The file flow remains as a fallback; no crawler, background collection, external requests by the scanner, or CORS relaxation is added.

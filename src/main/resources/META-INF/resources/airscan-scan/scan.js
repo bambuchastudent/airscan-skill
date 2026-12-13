@@ -10,7 +10,7 @@ const init = new URLSearchParams(location.search);
 $("city").value=init.get("city")??"";
 $("from").value=init.get("from")??escapeDate(first);
 $("to").value=init.get("to")??escapeDate(last);
-let airports=[], request=0, importLimit=0;
+let airports=[], request=0, importLimit=0, pendingSnapshot=null, importing=false;
 function node(tag,text,className) {
   const x=document.createElement(tag);
   if(text) x.textContent=text;
@@ -98,6 +98,22 @@ $("query").addEventListener("submit",e=>{e.preventDefault();scan();});
     if(settings.enabled===true) {
       importLimit=settings.maxBytes;
       $("aena-panel").hidden=false;
+      if(["127.0.0.1","localhost"].includes(location.hostname) && location.protocol==="http:") {
+        if(location.hash==="#aena-transfer") {
+          $("aena-panel").open=true;
+          $("aena-direct-status").textContent="Жду снимок табло Aena…";
+          receiveSnapshot(payload=>{
+            if(new Blob([payload]).size>importLimit) {
+              $("aena-direct-status").textContent="Снимок слишком большой. Сократи диапазон дат на табло.";
+              return;
+            }
+            pendingSnapshot=payload;
+            $("aena-direct-status").textContent="Снимок получен. Нажми «Подтвердить импорт из Aena».";
+            $("aena-direct-submit").hidden=false;
+          }, message=>{$("aena-direct-status").textContent=message;});
+        }
+        prepareBookmarklet().catch(()=>{});
+      }
     }
     airports=catalog.destinations.map(d=>{
       const code=d.destination,label=geo[code]?.[2]??code;
@@ -115,6 +131,20 @@ $("query").addEventListener("submit",e=>{e.preventDefault();scan();});
 })();
 
 
+async function prepareBookmarklet() {
+  const sources=await Promise.all(["send-aena-snapshot.js","export-aena-infovuelos.js"].map(async filename=>{
+    const response=await fetch("./"+filename+"?v=1");
+    if(!response.ok) throw Error("Нет bookmarklet.");
+    return response.text();
+  }));
+  const marker="/* AIRSCAN_DELIVERY */";
+  if(!sources[1].includes(marker)) return;
+  const source="void (()=>{"+sources[0]+"\n"+sources[1].replace(marker,
+    "snapshot=>sendSnapshot(snapshot,"+JSON.stringify(location.origin)+")")+"\n})()";
+  $("aena-bookmarklet").setAttribute("href","javascript:"+encodeURIComponent(source));
+  $("aena-direct-help").hidden=false;
+  $("aena-bookmarklet-row").hidden=false;
+}
 $("aena-upload").addEventListener("submit",async e=>{
   e.preventDefault();
   const file=$("aena-file").files[0], message=$("aena-status");
@@ -122,11 +152,23 @@ $("aena-upload").addEventListener("submit",async e=>{
     message.textContent="Выбери JSON из Infovuelos; файл должен быть не больше 90 КБ.";
     return;
   }
+  try { await importSnapshot(await file.text()); }
+  catch (_) { message.textContent="Не удалось прочитать файл."; }
+});
+$("aena-direct-submit").addEventListener("click",async ()=>{
+  if(!pendingSnapshot) return;
+  await importSnapshot(pendingSnapshot);
+});
+async function importSnapshot(body) {
+  const message=$("aena-status");
+  if(importing || !importLimit || new Blob([body]).size>importLimit) return;
+  importing=true;
   $("aena-submit").disabled=true;
+  $("aena-direct-submit").disabled=true;
   message.textContent="Проверяю снимок Aena…";
   try {
     const response=await fetch("/api/v1/routes/aena-snapshot",{
-      method:"POST",headers:{"Content-Type":"application/json"},body:await file.text()
+      method:"POST",headers:{"Content-Type":"application/json"},body
     });
     if(!response.ok) throw Error(response.status===400?
       "Этот файл не похож на корректную выгрузку вылетов Infovuelos из Валенсии.":
@@ -136,8 +178,17 @@ $("aena-upload").addEventListener("submit",async e=>{
       receipt.from+" — "+receipt.to+" · "+receipt.observations+
       " записей · прочитано "+receipt.renderedRows+" из "+receipt.reportedRows+" строк табло"+
       (receipt.renderedRows<receipt.reportedRows?". Незагруженные строки не проверены.":".");
+    if(body===pendingSnapshot) {
+      pendingSnapshot=null;
+      $("aena-direct-status").textContent="";
+      $("aena-direct-submit").hidden=true;
+    }
     if($("city").value) await scan();
   } catch(error) {
     message.textContent=error.message;
-  } finally { $("aena-submit").disabled=false; }
-});
+  } finally {
+    importing=false;
+    $("aena-submit").disabled=false;
+    $("aena-direct-submit").disabled=false;
+  }
+}

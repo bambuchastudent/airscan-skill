@@ -209,3 +209,16 @@ lease. An invalid, empty, incomplete or repeated export SHALL NOT erase existing
 - **WHEN** a valid local export contains fewer rendered than reported rows
 - **THEN** the scanner SHALL publish only the validated positive observations and display the imported fraction
 - **AND** other dates SHALL remain unknown; the browser SHALL NOT retrieve extra source pages.
+
+
+### Requirement: Explicit no-file transfer from Aena to the local scanner
+The local scanner SHALL support transferring an already-rendered VLC departure snapshot from the official Spanish Infovuelos page without an intermediate file. It SHALL require an explicit browser action and an explicit local import confirmation and SHALL reject messages from unexpected windows or origins.
+
+#### Scenario: Confirm a directly transferred snapshot
+- **WHEN** a user runs the AirScan bookmarklet on official Infovuelos with VLC departure results rendered and confirms import in the matching loopback window
+- **THEN** AirScan SHALL validate and import the received snapshot via the same local-only endpoint as file upload
+- **AND** SHALL NOT place flight data in the URL or fetch Aena in the background
+
+#### Scenario: Reject cross-window transfer
+- **WHEN** the payload comes from an unrelated origin or window
+- **THEN** no import SHALL be submitted

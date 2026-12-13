@@ -76,6 +76,17 @@
     </dependency>
   </dependencies>
   <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <resource>
+        <directory>scripts</directory>
+        <targetPath>META-INF/resources/airscan-scan</targetPath>
+        <includes>
+          <include>export-aena-infovuelos.js</include>
+          <include>send-aena-snapshot.js</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>

@@ -163,3 +163,12 @@ emulator was reset and it is not in the currently loaded data.
 
 Infovuelos capture is still manual. There is no background site retrieval, and the
 old live-provider settings are not used by the scanner. Empty dates remain unknown.
+
+
+### Без ручного файла
+
+В AirScan открой «Импортировать расписание Aena» и один раз перетащи
+«Передать рейсы в AirScan» в панель закладок. На испанском табло Aena
+укажи вылеты из Valencia, выставь даты и нажми Buscar. Когда загрузятся
+нужные строки, нажми закладку и подтверди импорт в открывшемся AirScan.
+Если браузер не разрешит открыть локальное окно, остаётся импорт JSON.

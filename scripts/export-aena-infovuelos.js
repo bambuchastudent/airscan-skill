@@ -1,5 +1,5 @@
 /* User-initiated export of already rendered Infovuelos departure results. No requests. */
-(function () {
+(function (deliver) {
   const clean = value => String(value ?? "").replace(/\s+/gu, " ").trim();
   const iso = value => {
     const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(clean(value));
@@ -67,6 +67,11 @@
     module.exports = collect;
     return;
   }
+  if (deliver) {
+    try { deliver(collect(document, location.href)); }
+    catch (error) { alert(error.message); }
+    return;
+  }
   const exportData = collect(document, location.href);
   const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(exportData,null,2)],{type:"application/json"}));
   const link = document.createElement("a");
@@ -80,4 +85,4 @@
   if (exportData.renderedRows < exportData.reportedRows) {
     console.warn("AirScan: выгрузка неполная. Пропуски не означают, что рейсов нет.");
   }
-}());
+}(/* AIRSCAN_DELIVERY */));

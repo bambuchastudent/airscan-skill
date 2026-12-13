@@ -49,6 +49,9 @@
 
 Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/iterations/2026-12-13T1250Z-vlc-route-date-map.md). Selector passed DOM and Chromium at 390 and 1366 px; physical-device verification and the RT-2/RT-3 review gates remain open.
 
+- [x] 0.27 Implement user-triggered transfer from the official Aena origin to the loopback scanner without a file; verify origin/window checks and explicit confirmation via a synthetic Chromium fixture and the real staging API.
+- [ ] 0.28 Verify the installed bookmarklet from an actual Infovuelos tab in the user browser.
+
 ## 1. Domain and persistence after VLC POC
 
 - [ ] 1.1 Complete the broader airport, carrier, route, source, scan, and route-evidence domain contracts aligned with INV-ROUTE-001/002 and INV-EVIDENCE-001; verify unit tests cover canonical identity and invalid endpoint cases.
