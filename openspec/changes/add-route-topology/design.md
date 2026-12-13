@@ -245,3 +245,14 @@ Infovuelos observations; older date-only rows remain readable and unchanged when
 Distinct numbers remain distinct listings, even when day/time match. The map summarizes by
 day and source-labelled carrier to preserve its universal route overview. The exporter iterates
 all independent .listado blocks, resetting the current day for each before validating rows.
+
+### Optional Cirium Sky adapter
+Use the published Cirium Sky departures-by-route/date contract with a local-only, explicitly
+enabled control-plane adapter. One provider call per VLC route/date, up to 7 upcoming days
+per explicit search, one in-flight search and at most 14 attempts per rolling minute.
+This is a user-triggered schedule query, not web automation, paid onboarding or a production
+crawler. Use a server-only token; fixed HTTPS origin, no redirects, short timeouts, bounded
+JSON body. No on-disk retention of vendor payloads. Complete, partial, denied, throttled,
+disabled and unavailable results are explicit; only a verified positive provider date
+overrides imported rows for that date in the scanner presentation. The map uses only the
+existing read-only catalog. Contract entitlement and live account validation remain separate.

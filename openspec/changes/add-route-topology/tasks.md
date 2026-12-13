@@ -36,6 +36,9 @@
 - [x] 0.19 Show source-listed airline names and distinguish date evidence from the topology carrier catalog on the map.
 - [x] 0.20 Fix Infovuelos export for multiple date containers and preserve optional number/time; verify a real multi-day departure result.
 - [x] 0.21 Provide an independent city/IATA and date schedule search in the same AirScan server; add a browser acceptance check for Bilbao and the selected week.
+- [x] 0.22 Implement opt-in live route schedules using the published Cirium Sky contract, with safe local fallback and deterministic simulated-provider tests.
+- [ ] 0.23 Verify a real licensed Cirium Contract request after credentials are provisioned; no trial/subscription assumed.
+
 
 
 
@@ -70,4 +73,4 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 
 ## Milestone ordering constraint
 
-After tasks 0.1–0.21 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.
+After tasks 0.1–0.23 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.

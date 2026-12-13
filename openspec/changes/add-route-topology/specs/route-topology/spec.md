@@ -169,3 +169,17 @@ Undated results SHALL be shown as unknown. Code-share listings are not physical-
 - **WHEN** a manually rendered table contains multiple day groups
 - **THEN** the exporter SHALL read each group with its own heading
 - **AND** SHALL NOT inherit a date from another group, skip later groups or claim broader coverage.
+
+### Requirement: Optional on-demand route schedule retrieval
+On an explicit local scanner search, AirScan SHALL be able to request a selected VLC
+route's upcoming schedule from a configured provider. The provider SHALL be disabled
+without explicit local configuration and entitlement. No provider request SHALL be made
+by visiting a page, reading an imported catalog, or opening an example link.
+The search SHALL keep imported evidence available when live access is disabled, blocked,
+incomplete, or fails. Unqueried dates SHALL remain unknown. No fares or seat availability
+are requested or implied.
+
+#### Scenario: An upstream request fails midweek
+- **WHEN** a provider returns valid observations for some dates and refuses or times out on another
+- **THEN** the scanner SHALL retain the already received dates and indicate incomplete retrieval
+- **AND** SHALL NOT discard imported rows for unserved dates or substitute “no flights”.

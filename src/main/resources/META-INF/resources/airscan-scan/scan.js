@@ -10,7 +10,7 @@ const init = new URLSearchParams(location.search);
 $("city").value=init.get("city")??"";
 $("from").value=init.get("from")??escapeDate(first);
 $("to").value=init.get("to")??escapeDate(last);
-let airports=[], request=0;
+let airports=[], request=0, liveEnabled=false;
 function node(tag,text,className) {
   const x=document.createElement(tag);
   if(text) x.textContent=text;
@@ -29,8 +29,8 @@ function pretty(day) {
   return new Intl.DateTimeFormat("ru",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"})
     .format(new Date(day+"T00:00:00Z"));
 }
-async function json(url) {
-  const response=await fetch(url);
+async function json(url, options) {
+  const response=await fetch(url,options);
   if(!response.ok) throw Error(response.status===400?"Проверь диапазон дат.":"Не удалось получить данные AirScan.");
   return response.json();
 }
@@ -41,7 +41,17 @@ function resolveCity(query) {
   if(exact.length) return exact;
   return airports.filter(x=>normalize(x.label).includes(q));
 }
-async function scan() {
+const providerIssues={
+  RANGE:"Запрос к Cirium пропущен: онлайн-поиск доступен максимум на семь будущих дней.",
+  ACCESS:"Cirium не разрешил запрос. Проверь доступ к расписанию по маршруту.",
+  BUSY:"Другой запрос к Cirium ещё выполняется.",
+  BUDGET:"Достигнут локальный предел запросов. Повтори через минуту.",
+  THROTTLED:"Cirium ограничил частоту запросов.",
+  UNEXPECTED_RESPONSE:"Часть данных Cirium не удалось распознать.",
+  UNAVAILABLE:"Не удалось получить ответ Cirium.",
+  NOT_CONFIGURED:"Cirium не настроен."
+};
+async function scan(refresh=false) {
   const token=++request;
   results.replaceChildren();
   const match=resolveCity($("city").value);
@@ -51,13 +61,28 @@ async function scan() {
   }
   const route=match[0], from=$("from").value,to=$("to").value;
   if(!from||!to||from>to){status.textContent="Проверь даты.";return;}
-  status.textContent="Ищу загрузки расписания…";
+  status.textContent=refresh&&liveEnabled?"Запрашиваю расписание Cirium…":"Ищу в загруженном расписании…";
   try {
-    const data=await json("/api/v1/routes/search?"+new URLSearchParams({origin:"VLC",destination:route.code,from,to}));
-    if(token!==request) return;
-    const records=data.destinations[0]?.confirmedDays??[];
     const displayed=datesBetween(from,to);
     if(displayed.at(-1)!==to) throw Error("Сократи диапазон поиска.");
+    const lookup="/api/v1/routes/search?"+new URLSearchParams({origin:"VLC",destination:route.code,from,to});
+    const fetching=refresh&&liveEnabled;
+    const livePromise=fetching?json("/api/v1/routes/live",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({destination:route.code,from,to})
+    }).catch(()=>({state:"FAILED",issue:"UNAVAILABLE",days:[]})):Promise.resolve(null);
+    const [data,live]=await Promise.all([json(lookup).catch(error=>({error})),livePromise]);
+    if(token!==request) return;
+    const local=data.destinations?.[0]?.confirmedDays??[];
+    const consulted=new Map((live?.days??[]).map(day=>[day.date,day]));
+    const positive=new Map([...consulted].filter(([,day])=>day.flights.length>0).map(([date,day])=>[date,day.flights]));
+    if(data.error && positive.size===0) throw data.error;
+    const records=local.filter(row=>!positive.has(row.date));
+    for(const rows of positive.values()) records.push(...rows.map(row=>({...row,live:true})));
+    const note=providerIssues[live?.issue];
+    $("provider").textContent=live?
+      (note?note+" Доступные снимки сохранены.":"Cirium: показаны полученные рейсы; для других дат используются загруженные данные."):
+      (liveEnabled?"Показаны загруженные данные. Нажми «Найти рейсы» для запроса к Cirium.":"Cirium не подключён. Показаны загруженные снимки.");
     const has=new Set(records.map(r=>r.date));
     status.textContent="Валенсия → "+route.display+" · Данные на "+has.size+" из "+displayed.length+" дней";
     for(const d of displayed) {
@@ -69,13 +94,17 @@ async function scan() {
         (a.departureTime??"99:99").localeCompare(b.departureTime??"99:99")
         || (a.flightNumber??"").localeCompare(b.flightNumber??"")
         || a.carrier.localeCompare(b.carrier));
-      if(!entries.length) group.append(node("p","Нет загруженных данных","muted"));
+      if(!entries.length) {
+        const description=consulted.has(d)?"Cirium не вернул рейсы":
+          live&&live.state!=="DISABLED"?"Нет загруженных данных · Cirium не проверил дату":"Нет загруженных данных";
+        group.append(node("p",description,"muted"));
+      }
       else {
         const list=node("ul");
         for(const row of entries) {
           const item=node("li");
           item.append(node("span",row.departureTime??"Время не указано","flight-tag"),
-            node("span",[row.flightNumber,row.carrier==="RYR"?"Ryanair":row.carrier,row.source?.stale?"снимок устарел":""].filter(Boolean).join(" · ")));
+            node("span",[row.flightNumber,row.carrier==="RYR"?"Ryanair":row.carrier,row.live?"Cirium":row.source?.stale?"снимок устарел":"снимок"].filter(Boolean).join(" · ")));
           list.append(item);
         }
         group.append(list);
@@ -84,10 +113,18 @@ async function scan() {
     }
   } catch(e) {if(token===request) status.textContent=e.message;}
 }
-$("query").addEventListener("submit",e=>{e.preventDefault();scan();});
+$("query").addEventListener("submit",e=>{e.preventDefault();scan(true);});
 (async()=>{
   try {
-    const [catalog,geo]=await Promise.all([json("/api/v1/routes?origin=VLC"),json("../airscan-map/airports.json").catch(()=>({}))]);
+    const [catalog,geo,settings]=await Promise.all([
+      json("/api/v1/routes?origin=VLC"),
+      json("../airscan-map/airports.json").catch(()=>({})),
+      json("/api/v1/routes/live").catch(()=>({enabled:false}))
+    ]);
+    liveEnabled=settings.enabled===true;
+    $("provider").textContent=liveEnabled?
+      "При нажатии «Найти рейсы» проверяю Cirium, до семи будущих дней.":
+      "Cirium не подключён. Поиск работает по загруженным снимкам.";
     airports=catalog.destinations.map(d=>{
       const code=d.destination,label=geo[code]?.[2]??code;
       return {code,label,display:label===code?code:label+" ("+code+")"};

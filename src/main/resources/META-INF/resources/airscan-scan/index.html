@@ -13,7 +13,7 @@
     <nav><span class="kicker">AIRSCAN / VLC</span> <a href="../airscan-map/index.html">Карта направлений</a></nav>
     <header>
       <h1>Рейсы из Валенсии</h1>
-      <p>Выбери город и даты. Покажу строки загруженного расписания, без цен и наличия мест.</p>
+      <p>Выбери город и даты. Расписание рейсов, без цен и наличия мест.</p>
     </header>
     <form id="query">
       <label>Куда <input required id="city" list="airports" autocomplete="off" placeholder="Например, Bilbao или BIO"></label>
@@ -22,6 +22,7 @@
       <label>По <input required type="date" id="to"></label>
       <button id="submit" disabled>Найти рейсы</button>
     </form>
+    <p id="provider">Источник: загруженные снимки расписания.</p>
     <p id="status" role="status">Загружаю список направлений…</p>
     <section id="results" aria-label="Расписание"></section>
     <footer>Время местное, Валенсия. Разные номера могут относиться к одному рейсу. Если строк нет, это не означает, что рейсов нет.

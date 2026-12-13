@@ -112,3 +112,25 @@ The same route API supports narrowing the result by destination=BIO; the map rem
 general catalog overview. Days without evidence are shown as unknown. Departure times are
 local, and separate codeshare numbers are listings, not distinct physical flights.
 The live smoke example used a private Aena export for Dec 14–20; nothing is fetched in the background.
+
+## Optional automatic Cirium Sky schedules
+
+The [Cirium Sky route departures API](https://developer.cirium.com/apis/cirium-sky-api/schedules)
+requires **Contract** entitlement for this endpoint. Do not start a subscription on behalf of the user
+or assume a trial includes this route query. With an entitled token in your local server environment,
+enable AIRSCAN_CIRIUM_ENABLED=true and supply AIRSCAN_CIRIUM_TOKEN. Set the token from a local
+secret manager or a hidden terminal prompt, never in a chat, URL, source file, or Git commit.
+For a macOS zsh session, enter the token locally using:
+
+    read -rs 'CIRIUM_SECRET?Cirium token: '
+    export AIRSCAN_CIRIUM_TOKEN="$CIRIUM_SECRET"
+    unset CIRIUM_SECRET
+    export AIRSCAN_CIRIUM_ENABLED=true
+
+Start the local server with that environment on 127.0.0.1. On explicit **Найти рейсы**, the
+scanner will check one VLC route for up to seven upcoming dates via the fixed provider origin.
+Opening or sharing an example URL triggers only local reads. Limits: one active search, 14
+provider attempts per minute, and no durable provider cache. Server response flags distinguish
+credential/entitlement, throttling, unknown/unchecked dates, and partial retrieval. Existing
+imports stay available on failure or when Cirium is off. No ticket prices or fares are requested.
+Real account authorization is a separate OpenSpec acceptance gate.
