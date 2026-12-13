@@ -1,0 +1,24 @@
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:#f2f5f8;color:#142232}
+main{max-width:780px;margin:auto;padding:24px 18px 48px}
+nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;align-items:center}
+nav span{font-weight:750;letter-spacing:.08em} a{color:#154c94}
+header h1{font-size:clamp(28px,6vw,42px);line-height:1.05;margin:27px 0 10px}
+header p,footer,.report{color:#46586d;line-height:1.45}
+form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:23px 0 15px}
+form label{font-size:14px;font-weight:650}
+button,input{font:inherit;border:1px solid #8494a6;border-radius:8px;background:#fff;color:#142232;min-height:44px;padding:0 12px}
+button{cursor:pointer} #find-day{background:#154c94;color:#fff;border-color:#154c94}
+details{margin:8px 0;background:#fff;border:1px solid #d5dee9;border-radius:9px}
+summary{cursor:pointer;font-size:16px;font-weight:700;padding:14px 12px}
+details ul{margin:0 0 12px;padding:0 30px 0 40px}
+details li{padding:5px 0;line-height:1.45}
+footer{margin-top:24px;font-size:13px}
+@media (max-width:440px){form label{flex-basis:100%}}
+@media (prefers-color-scheme:dark){
+ body{background:#101820;color:#e3edf8} a{color:#b4d7ff}
+ header p,footer,.report{color:#b2c2d5}
+ input,button,details{background:#1b2835;color:#e3edf8;border-color:#42556a}
+}
+
+select{font:inherit;min-height:44px;padding:0 10px;border-radius:8px;max-width:100%}.fare-link{display:inline-block;margin:0 0 15px 40px}.fare-card{background:canvas;padding:12px 14px;border:1px solid #8494a6;border-radius:8px;margin:9px 0}.fare-card p{margin:6px 0}.fare-card strong{display:block;font-size:19px}

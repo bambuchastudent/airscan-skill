@@ -51,13 +51,28 @@ public final class VlcCatalog {
                       .filter(batch -> !VlcBatch.TOPOLOGY.equals(batch.kind()))
                       .sorted(byCapture.reversed())
                       .toList();
-              var destinations = new ArrayList<Destination>();
+              var routeCarriers = new TreeMap<String, List<String>>();
               for (var route : topology.routes()) {
+                routeCarriers.put(route.destination(), route.listedCarriers());
+              }
+              if (range != null) {
+                for (var batch : dayBatches) {
+                  if (!VlcBatch.INFOVUELOS.equals(batch.kind())) continue;
+                  for (var row : batch.dates()) {
+                    if (range.includes(LocalDate.parse(row.date()))) {
+                      // A positive dated observation can be searched without changing topology.
+                      routeCarriers.putIfAbsent(row.destination(), List.of());
+                    }
+                  }
+                }
+              }
+              var destinations = new ArrayList<Destination>();
+              for (var route : routeCarriers.entrySet()) {
                 var days = new TreeMap<String, FlightDay>();
                 if (range != null) {
                   for (var batch : dayBatches) {
                     for (var row : batch.dates()) {
-                      if (route.destination().equals(row.destination())
+                      if (route.getKey().equals(row.destination())
                           && range.includes(LocalDate.parse(row.date()))) {
                         days.putIfAbsent(
                             row.date()
@@ -78,9 +93,9 @@ public final class VlcCatalog {
                 }
                 destinations.add(
                     new Destination(
-                        "DIRECT:VLC:" + route.destination(),
-                        route.destination(),
-                        route.listedCarriers(),
+                        "DIRECT:VLC:" + route.getKey(),
+                        route.getKey(),
+                        route.getValue(),
                         range == null ? "NOT_REQUESTED" : days.isEmpty() ? "UNKNOWN" : "CONFIRMED",
                         preferDetailed(days)));
               }
@@ -120,11 +135,17 @@ public final class VlcCatalog {
     days.values().stream()
         .filter(d -> d.flightNumber() != null)
         .forEach(d -> detailed.add(d.date() + ":" + carrierKey(d.carrier())));
+    var carrierKnown = new java.util.HashSet<String>();
+    days.values().stream()
+        .filter(d -> d.flightNumber() != null && !"Не указана".equals(d.carrier()))
+        .forEach(d -> carrierKnown.add(d.date() + ":" + d.flightNumber()));
     return days.values().stream()
         .filter(
             d ->
                 d.flightNumber() != null
                     || !detailed.contains(d.date() + ":" + carrierKey(d.carrier())))
+        .filter(d -> !"Не указана".equals(d.carrier())
+            || !carrierKnown.contains(d.date() + ":" + d.flightNumber()))
         .toList();
   }
 

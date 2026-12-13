@@ -26,3 +26,8 @@ assert.throws(()=>collect(doc,"https://www.aena.es/es/otra.html"));
 doc.getElementById("fecha").value="14/12/2026 - 17/12/2026";
 assert.throws(()=>collect(doc,source),/Buscar/);
 console.log("PASS Infovuelos exporter: date boundaries, partial snapshot, dedup, labels, cancellations and stale filter guard.");
+
+const blankCarrier=new JSDOM('<input id="Salidasen la red Aena:" value="Valencia"><input id="fecha" value="14/12/2026 - 14/12/2026"><div id="infovuelos-info">1 vuelos con las características buscadas Desde 14/12/2026 hasta 14/12/2026</div><div class="listado"><div class="day separador">14/12/2026</div>'+row("ABC999","-","LYS")+'</div>');
+assert.deepEqual(collect(blankCarrier.window.document,source,new Date("2026-12-13T20:01:00Z")).dates, [{destination:"LYS",carrier:"Не указана",date:"2026-12-14",flightNumber:"ABC999",departureTime:"21:08"}]);
+blankCarrier.window.close();
+console.log("PASS missing carrier remains a visible observation, with no guessed airline.");

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirScan · Куда летают из аэропорта</title>
+<link rel="stylesheet" href="../airscan-day/day.css"><script defer src="airports.js"></script>
+</head><body><main>
+<nav><span>AIRSCAN</span><a href="../airscan-day/index.html">По дате</a><a href="../airscan-fares/index.html">Дешёвые даты</a><a href="../airscan-map/index.html">Карта</a></nav>
+<header><h1>Куда летают из аэропорта</h1><p>Открой аэропорт, чтобы увидеть его прямые направления. Нажми на направление, чтобы сделать его новой точкой вылета.</p></header>
+<form id="airport-form"><label for="airport">Код аэропорта</label><input id="airport" list="examples" maxlength="3" required placeholder="VLC">
+<datalist id="examples"><option value="VLC">Валенсия</option><option value="BIO">Бильбао</option></datalist>
+<button>Показать</button></form>
+<p id="airport-report" class="report" role="status">Загружаю каталог…</p>
+<p id="catalog-source"></p>
+<section id="airport-list" aria-label="Прямые направления"></section>
+<footer>Каталог маршрутов не подтверждает рейс на определённую дату, наличие билета или возможность пересадки.</footer>
+</main></body></html>

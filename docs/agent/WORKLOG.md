@@ -489,3 +489,7 @@ change complete/archive or begin Iteration 2 before that review.
 - PASS: strict OpenSpec, scanner and exporter DOM checks, 9 focused Java tests, staging emulator HTTP upload and search, original Bilbao exact repeat returned ALREADY_IMPORTED, synthetic sample accepted only on separate staging, and Chrome showed both existing Bilbao dates and the import panel. No external traffic or account activity.
 
 - 2026-12-13: [Aena direct bookmarklet](iterations/2026-12-13T1522Z-aena-direct-transfer.md): local Qwen handshake; Chrome and loopback API staging passed with synthetic DOM.
+
+- 2026-12-13: [All destinations for 16 Dec](iterations/2026-12-13T1552Z-aena-day-reconciliation.md) and [horizon, date view, and fare adapter](iterations/2026-12-13T1600Z-aena-horizon-and-fares.md). Added the independent temporal-trip OpenSpec for onward and return planning.
+
+- 2026-12-13: [Map route and endpoint interactions](iterations/2026-12-13T1624Z-aena-map-interactions.md), live check including response ordering.

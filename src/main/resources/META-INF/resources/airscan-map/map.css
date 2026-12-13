@@ -10,3 +10,5 @@ li{border-bottom:1px solid #39536b}li button{background:transparent;color:inheri
 @media(max-width:600px){ol{grid-template-columns:minmax(0,1fr)}}
 
 .only-scheduled{display:flex;align-items:center;gap:8px;margin:10px 0}.picker small+small{padding-top:0}
+
+.route-hit,.airport-dot{cursor:pointer}.route-hit:focus-visible,.airport-dot:focus-visible{outline:2px solid #fff;outline-offset:2px}.map-detail{padding:14px 16px;border:1px solid #2c455d;border-radius:12px;background:var(--panel)}.map-detail h2{margin:0 0 8px}.map-detail h3{margin:12px 0 6px}.map-detail li{padding:4px 0}.map-detail a{color:var(--accent)}

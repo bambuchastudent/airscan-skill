@@ -1,0 +1,17 @@
+"use strict";
+const a=require("node:assert/strict"),{planReturnSearch,composeReturn}=require("./cheap-outbound-trigger.cjs");
+const outbound={origin:"VLC",destination:"BIO",date:"2026-12-20",amount:23,currency:"EUR",kind:"ROUTE_DAY_FROM"};
+const limits={outboundCeiling:30,tripCeiling:80,minNights:2,maxNights:5,horizonEnd:"2026-12-24",returnAirports:["VIT","VIT","XX","BIO"]};
+const p=planReturnSearch(outbound,limits);
+a.equal(p.remaining,57);a.equal(p.primary.earliest,"2026-12-22");a.equal(p.primary.latest,"2026-12-24");
+a.deepEqual(p.fallbacks.map(r=>r.origin),["VIT"]);
+a.equal(planReturnSearch({...outbound,date:"2026-02-31"},limits),null);
+a.equal(planReturnSearch({...outbound,amount:31},limits),null);
+const r={origin:"BIO",destination:"VLC",date:"2026-12-22",amount:90,currency:"EUR",kind:"FLIGHT_FARE"};
+a.equal(composeReturn(outbound,[r],p),null);
+const alt={...r,origin:"VIT",date:"2026-12-24",amount:38};
+const pick=composeReturn(outbound,[r,alt],p);
+a.equal(pick.fareSubtotal,61);a.equal(pick.scope,"indicative");a.equal(pick.requiresGroundTransferReview,true);
+a.equal(composeReturn(outbound,[r,alt,{...r,amount:49}],p).best.origin,"BIO");
+a.equal(composeReturn(outbound,[{...r,date:"2026-12-25",amount:5},{...r,amount:0}],p),null);
+console.log("PASS cheap outbound → return query; budget/date bounds; preserve outward; fallback only when needed; no unknown-priced recommendation.");

@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AirScan · Прямые рейсы из Валенсии</title>
   <link rel="stylesheet" href="map.css">
-  <script defer src="map.js"></script>
+  <script defer src="map-details.js?v=1"></script>
+  <script defer src="map.js?v=2"></script>
 </head>
 <body>
   <main>
     <header><span class="kicker">AIRSCAN / VLC</span> · <a href="../airscan-scan/index.html">Поиск рейсов</a>
       <h1>Куда лететь из Валенсии</h1>
-      <p>Прямые направления и загруженное расписание. Без цен и наличия мест.</p></header>
+      <p>Линия показывает рейсы и сохранённые цены. Точка аэропорта открывает направления из него.</p></header>
     <form id="filters">
       <label>С <input type="date" id="from" required></label>
       <label>По <input type="date" id="to" required></label>
@@ -19,8 +20,12 @@
     </form>
     <p id="status" role="status">Загружаю каталог…</p>
     <section class="layout" aria-label="Маршруты">
-      <figure><svg id="map" viewBox="0 0 1064 590" role="img" aria-label="Карта прямых направлений из Валенсии"></svg>
+      <figure><svg id="map" viewBox="0 0 1064 590" role="group" aria-label="Карта прямых направлений из Валенсии"></svg>
       <figcaption><span class="confirmed">● Есть запись в расписании</span><span class="unknown">● Нет данных на выбранные даты</span></figcaption></figure>
+      <section id="map-detail" class="map-detail" aria-labelledby="map-detail-title" hidden>
+        <h2 id="map-detail-title"></h2>
+        <div id="map-detail-body"></div>
+      </section>
       <section class="picker" aria-labelledby="destinations-heading">
         <h2 id="destinations-heading">Выбрать направление</h2>
         <label>Аэропорт или код <input type="search" id="filter" placeholder="Например, POZ" aria-controls="destinations"></label>

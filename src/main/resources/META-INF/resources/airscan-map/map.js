@@ -6,7 +6,11 @@ const fmt = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString
 const today = new Date();
 $("from").value = fmt(today);
 $("to").value = fmt(new Date(today.getTime()+7*86400000));
-let coords = {}, land, catalog, selected, request = 0;
+const initialQuery = new URLSearchParams(location.search);
+if (/^\d{4}-\d{2}-\d{2}$/.test(initialQuery.get("day")??"")) {
+  $("from").value=$("to").value=initialQuery.get("day");
+}
+let coords = {}, land, catalog, selected, panelMode, request = 0;
 const fetchAsset = async path => {
   const response = await fetch(path);
   if (!response.ok) throw Error("Не удалось загрузить карту");
@@ -25,6 +29,13 @@ function element(tag, attributes = {}, text) {
   if (text) x.textContent = text;
   return x;
 }
+function connectControl(el, label, action) {
+  el.setAttribute("role","button"); el.setAttribute("aria-label",label); el.setAttribute("tabindex","0");
+  el.addEventListener("click",action);
+  el.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){event.preventDefault();action();}
+  });
+}
 function render() {
   svg.replaceChildren();
   list.replaceChildren();
@@ -32,6 +43,8 @@ function render() {
   $("selection").hidden = true;
   if (!catalog) return;
   if (land) svg.append(element("path",{d:land,fill:"#26465c","fill-rule":"evenodd",stroke:"#395d72","stroke-width":1}));
+  const lines=element("g"), nodes=element("g");
+  svg.append(lines,nodes);
   const origin = coords[catalog.origin];
   const [x0,y0] = origin ? point(origin) : [0,0];
   const filter = $("filter").value.trim().toLocaleLowerCase();
@@ -62,13 +75,18 @@ function render() {
       const bend=Math.min(100,Math.abs(x-x0)*.18);
       const path=element("path",{d:"M"+x0+" "+y0+" Q"+(x+x0)/2+" "+((y+y0)/2-bend)+" "+x+" "+y,fill:"none",stroke:color,
         "stroke-opacity":active?1:confirmed?.9:selected?.16:.30,"stroke-width":active?4:confirmed?2:1});
-      svg.append(path);
+      path.setAttribute("pointer-events","none");
+      lines.append(path);
+      const hit=element("path",{d:path.getAttribute("d"),class:"route-hit",fill:"none",stroke:"transparent",
+        "stroke-width":12,"pointer-events":"stroke","data-route-hit":route.destination});
+      connectControl(hit,"Рейсы и цены: "+catalog.origin+" → "+route.destination,()=>choose(route.destination));
+      lines.append(hit);
       if(active) path.setAttribute("data-selected-route",route.destination);
-      const dot=element("circle",{cx:x,cy:y,r:active?6:confirmed?5:3,fill:color});
+      const dot=element("circle",{cx:x,cy:y,r:active?8:confirmed?7:5,fill:color,class:"airport-dot","data-endpoint":route.destination});
       dot.append(element("title",{},route.destination+" · "+label+" · "+details));
-      dot.addEventListener("click",()=>choose(route.destination));
-      svg.append(dot);
-      if (active||confirmed) svg.append(element("text",{x:x+7,y:y-8,class:"halo"},route.destination));
+      connectControl(dot,"Куда летают из "+label,()=>chooseAirport(route.destination));
+      nodes.append(dot);
+      if (active||confirmed) nodes.append(element("text",{x:x+7,y:y-8,class:"halo","pointer-events":"none"},route.destination));
     }
     if (!visible) continue;
     const row=document.createElement("li"), button=document.createElement("button"), small=document.createElement("small");
@@ -84,14 +102,40 @@ function render() {
     list.append(row);
   }
   $("empty").hidden = list.childElementCount > 0;
-  if (origin) svg.append(element("circle",{cx:x0,cy:y0,r:6,fill:"#fff"}),element("text",{x:x0+9,y:y0+17,class:"halo"},"VLC"));
+  if (origin) {
+    const marker=element("circle",{cx:x0,cy:y0,r:7,fill:"#fff",class:"airport-dot","data-endpoint":catalog.origin});
+    connectControl(marker,"Куда летают из "+(origin[2]??catalog.origin),()=>chooseAirport(catalog.origin));
+    nodes.append(marker,element("text",{x:x0+9,y:y0+17,class:"halo","pointer-events":"none"},catalog.origin));
+  }
   else svg.append(element("text",{x:532,y:295,"text-anchor":"middle",class:"halo","font-size":38},"Карта недоступна · список ниже"));
 }
+function showPanel(scroll=false) {
+  const panel=globalThis.AirscanMapDetails;
+  if(!panel || !catalog || !panelMode) return;
+  if(panelMode.kind==="airport") {
+    const code=panelMode.code, titleFor=c=>coords[c]?.[2]??c;
+    panel.airport({code,label:titleFor(code),titleFor});
+  } else {
+    const d=catalog.destinations.find(r=>r.destination===panelMode.code);
+    panel.route({origin:catalog.origin,destination:panelMode.code,label:coords[panelMode.code]?.[2]??panelMode.code,
+      from:$("from").value,to:$("to").value,flights:d?.confirmedDays??[]});
+  }
+  if(scroll && typeof matchMedia==="function" && matchMedia("(max-width: 700px)").matches)
+    $("map-detail")?.scrollIntoView?.({block:"nearest"});
+}
+function chooseAirport(dest) {
+  selected=dest;
+  panelMode={kind:"airport",code:dest};
+  render();
+  showPanel(true);
+}
 function choose(dest) {
+  panelMode={kind:"route",code:dest};
   selected=dest;
   const last = document.activeElement;
   const focused = last?.tagName==="BUTTON" && list.contains(last);
   render();
+  showPanel(true);
   if(focused)list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
 async function load() {
@@ -111,6 +155,7 @@ async function load() {
       (catalog.topologySource?.stale?" · снимок каталога устарел":"")+
       (catalog.topologySource?.capturedAt?" · снимок "+catalog.topologySource.capturedAt.slice(0,10):"");
     render();
+    if(panelMode?.kind==="route") showPanel();
   } catch(e) { if(id===request){catalog=null;render();status.textContent=e.message;} }
 }
 $("filters").addEventListener("submit",e=>{e.preventDefault();load()});

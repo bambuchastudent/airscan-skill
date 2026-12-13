@@ -55,6 +55,21 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 - [x] 0.29 Prove VLC to BIO with live standard-form browser collection and at least two departure times from initially empty local AirScan storage.
 - [ ] 0.30 Wire the bounded collector to explicit scanner refresh with freshness, partial coverage and source errors visible; keep search model-free.
 
+- [x] 0.31 Reconcile the complete published VLC day table for 2026-12-16 with parsed data and local search; review excluded rows independently.
+- [ ] 0.32 Decide how to expose rows whose operator is missing, without inventing a carrier or implying a route has no flights.
+
+- [x] 0.33 Read a day in AirScan, list observed destinations, and expand to time/carrier/flight number; verify 16 December (IBZ/TFN), 17 December (new GHV), and empty 27 December.
+- [x] 0.34 Import the published 13–26 Dec window and make observed-only routes searchable on their own dates without altering topology. Reconcile all parsed rows and prove newer imports and idempotent replay.
+- [x] 0.35 Keep dated rows with no named carrier as unknown-carrier observations. Qwen independently matched 2,211/2,211 rows after deduplication.
+- [x] 0.36 Prototype the Vueling route/date indicative calendar parser after the schedule gate; require exact route/date, source and read timestamp; test mismatch/conflict/empty cases, without paid or restricted partner APIs.
+- [ ] 0.37 Verify regular live Vueling collection and wire into the date UI. Direct HTTP returned 403; leave disabled if not available via ordinary authorised use.
+- [ ] 0.38 Exact-flight price needs an identifiably matching airline offer; never label a route/day fare as a specific-flight price.
+- [x] 0.39 Save and test replay path of the daily 08:00 Europe/Madrid refresh, with source errors preserving earlier data. First scheduled live execution to verify.
+
+- [x] 0.40 Cheapest dates: select observed destination and date interval or an anchor date with ± days; rank at most five verified route/day minima; confirm Dec 17 ±3 cannot return Dec 26; show snapshot time and official link; verified on running Mac screen.
+
+- [ ] 0.41 Distinguish an authoritative complete day from rolling/current or partial captures before replacing disappeared services; never delete from partial evidence.
+
 ## 1. Domain and persistence after VLC POC
 
 - [ ] 1.1 Complete the broader airport, carrier, route, source, scan, and route-evidence domain contracts aligned with INV-ROUTE-001/002 and INV-EVIDENCE-001; verify unit tests cover canonical identity and invalid endpoint cases.

@@ -222,3 +222,12 @@ The local scanner SHALL support transferring an already-rendered VLC departure s
 #### Scenario: Reject cross-window transfer
 - **WHEN** the payload comes from an unrelated origin or window
 - **THEN** no import SHALL be submitted
+
+### Requirement: Compare indicative fare observations in a chosen travel window
+
+AirScan SHALL allow a route/day fare comparison with an explicit date interval or an anchor date with configurable ± days within the loaded horizon. It SHALL retain the carrier source and observed time, rank known EUR minima, and SHALL NOT represent an indicative fare as the price of an individual flight.
+
+#### Scenario: Focused calendar comparison
+- **WHEN** the user compares VLC to BIO for 17 December ±3 days
+- **THEN** only available fare observations from 14–20 December SHALL be ranked
+- **AND** an observation for 26 December or a different airport SHALL NOT appear.

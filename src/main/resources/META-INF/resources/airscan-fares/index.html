@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirScan · Дешёвые даты из Валенсии</title>
+  <link rel="stylesheet" href="../airscan-day/day.css">
+  <script defer src="rank-route-day-fares.js"></script>
+  <script defer src="fares.js"></script>
+</head>
+<body><main>
+  <nav><span>AIRSCAN / VLC</span><a href="../airscan-day/index.html">По дате</a><a href="../airscan-scan/index.html">Расписание</a> <a href="../airscan-airports/index.html">Аэропорты</a></nav>
+  <header><h1>Дешёвые даты</h1><p>Сравни цены «от» на разные дни по одному направлению.</p></header>
+  <form id="fare-form">
+    <label for="destination">Куда</label><select id="destination" required><option value="">Выбери аэропорт</option></select>
+    <label for="focus-day">Опорная дата</label><input id="focus-day" type="date">
+    <label for="flex-days">Гибкость</label><select id="flex-days">
+      <option value="0">Точно в этот день</option><option value="1">±1 день</option>
+      <option value="2">±2 дня</option><option value="3" selected>±3 дня</option>
+      <option value="5">±5 дней</option><option value="6">±6 дней</option>
+    </select>
+    <label for="from">С</label><input id="from" type="date" required>
+    <label for="to">По</label><input id="to" type="date" required>
+    <button id="find-day">Сравнить</button>
+  </form>
+  <p id="fare-status" class="report" role="status">Загружаю направления…</p>
+  <section id="fare-results" aria-label="Даты и цены"></section>
+  <footer>Цена из календаря авиакомпании, не цена конкретного рейса и не гарантия наличия. Пустая дата не означает, что билетов нет.</footer>
+</main></body></html>

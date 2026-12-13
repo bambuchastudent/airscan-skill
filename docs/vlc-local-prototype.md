@@ -172,3 +172,11 @@ old live-provider settings are not used by the scanner. Empty dates remain unkno
 укажи вылеты из Valencia, выставь даты и нажми Buscar. Когда загрузятся
 нужные строки, нажми закладку и подтверди импорт в открывшемся AirScan.
 Если браузер не разрешит открыть локальное окно, остаётся импорт JSON.
+
+### Views on the Mac
+
+- http://127.0.0.1:19480/airscan-day/index.html — date → observed destinations → detailed flights.
+- http://127.0.0.1:19480/airscan-fares/index.html?destination=BIO&focus=2026-12-17&flex=3 — saved route/day calendar prices, ranked in the date window; never a live flight quote.
+- http://127.0.0.1:19480/airscan-airports/index.html?origin=VLC — topology only, pivot to BIO for its independent catalog.
+
+The UI reads the same loopback emulator as the importer. `scripts/run-aena-daily.sh` updates via the public form and logs browser load, parse/import and post-import verification separately. The first scheduled live run is pending; a stored full-run replay was tested without duplicate writes.

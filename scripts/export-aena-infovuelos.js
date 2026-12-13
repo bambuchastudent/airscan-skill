@@ -40,11 +40,12 @@
         if (!row || !day || day < from || day > to) throw Error("Структура расписания Aena изменилась.");
         renderedRows++;
         const destination = /\(([A-Z]{3})\)$/u.exec(clean(row.querySelector(".origen-destino")?.textContent))?.[1];
-        const carrier = clean(row.querySelector(".comp img")?.alt) || clean(row.querySelector(".comp")?.textContent);
+        const displayedCarrier = clean(row.querySelector(".comp img")?.alt) || clean(row.querySelector(".comp")?.textContent);
+        const carrier = !displayedCarrier || /^[–—-]+$/u.test(displayedCarrier) ? "Не указана" : displayedCarrier;
         const flight = clean(row.querySelector(".vuelo")?.textContent).replace(/\s+/gu,"");
         const time = clean(row.querySelector(".hora span")?.textContent || row.querySelector(".hsalida span")?.textContent);
         const status = clean(row.querySelector(".estadovuelo")?.textContent);
-        if (!destination || destination === "VLC" || !carrier || carrier === "-"
+        if (!destination || destination === "VLC"
             || !/^[A-Z0-9]{2,3}\s*\d{1,5}[A-Z]?$/u.test(flight)
             || !/^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(time)
             || /cancel|anulad/u.test(status.toLowerCase())) {
