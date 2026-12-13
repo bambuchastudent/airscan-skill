@@ -15,6 +15,9 @@
     a.href=href;
     return a;
   }
+  function mkButton(text,action){
+    var b=document.createElement('button');b.type='button';b.className='panel-control';b.textContent=text;b.addEventListener('click',action);return b;
+  }
   function mkSpan(text){
     var s=document.createElement('span');
     s.textContent=text;
@@ -36,7 +39,8 @@
       panel.textContent='';
       var h=document.createElement('h2');
       h.id='map-detail-title';
-      h.textContent=cfg.origin+' → '+(cfg.label||cfg.destination)+' ('+cfg.destination+')';
+      var names={VLC:'Валенсия',BIO:'Бильбао',IBZ:'Ибица',TFN:'Тенерифе-Север',TFS:'Тенерифе-Юг'};
+      h.textContent=(names[cfg.origin]||cfg.origin)+' → '+(names[cfg.destination]||cfg.label||cfg.destination)+' ('+cfg.destination+')';
       panel.appendChild(h);
       var body=document.createElement('div');
       body.id='map-detail-body';
@@ -53,9 +57,12 @@
         return ta<tb?-1:ta>tb?1:0;
       });
 
+      var firstFare=mkSpan('');firstFare.className='fare-badge';firstFare.hidden=true;body.appendChild(firstFare);
       if(flights.length){
         var ul=mkList(flights,function(li,f){
-          li.appendChild(mkSpan(f.date+' '+(f.departureTime||'время не указано')+' · '+(f.carrier||'')+(f.flightNumber?' · '+f.flightNumber:'')));
+          var time=mkSpan(f.departureTime||'Время не указано');time.className='flight-time';
+          var flight=mkSpan(f.flightNumber?' · '+f.flightNumber:'');flight.className='flight-number';
+          li.append(time,mkSpan(' · '+(f.carrier||'Авиакомпания не указана').replace(/\s+\([A-Z]{3}\)$/, '')),flight);
           if(f.source?.stale)li.appendChild(mkSpan(' · снимок устарел'));
         });
         body.appendChild(ul);
@@ -63,34 +70,43 @@
         body.appendChild(mkSpan('Нет данных о рейсах'));
       }
 
-      var from=cfg.from,to=cfg.to;
-      var days=(Date.parse(to)-Date.parse(from))/86400000+1;
+      if(cfg.onAirport)body.appendChild(mkButton('Куда дальше из '+cfg.destination,()=>cfg.onAirport(cfg.destination)));
       var hdr=document.createElement('h3');
-      hdr.textContent='Цены «от» по датам';
+      hdr.textContent='Цены «от»';
       body.appendChild(hdr);
-      if(!Number.isFinite(days)||days<1||days>14){
-        body.appendChild(mkSpan('Для сравнения цен выбери до 14 дней.'));
-        return;
+      var lbl=document.createElement('label');lbl.textContent='Даты';
+      var radius=document.createElement('select');radius.setAttribute('aria-label','Диапазон дат для сравнения цен');
+      [[0,'Выбранная дата'],[1,'± 1 день'],[3,'± 3 дня'],[5,'± 5 дней']].forEach(([n,text])=>{var o=document.createElement('option');o.value=n;o.textContent=text;radius.appendChild(o);});
+      lbl.appendChild(radius);body.appendChild(lbl);
+      var output=document.createElement('div');body.appendChild(output);
+      var fareRev=0;
+      function updateFares(){
+        var run=++fareRev;
+        var center=Date.parse(cfg.from),d=Number(radius.value)*86400000;
+        output.replaceChildren();
+        var pending=mkSpan('Проверяю сохранённые цены…');pending.className='fare-note';output.appendChild(pending);
+        if(!Number.isFinite(center)){pending.textContent='Выбери дату.';return;}
+        var from=new Date(center-d).toISOString().slice(0,10),to=new Date(center+d).toISOString().slice(0,10);
+        var params=new URLSearchParams({origin:cfg.origin,destination:cfg.destination,from,to});
+        fetchJSON('/api/v1/fares/indicative?'+params,myRev).then(function(data){
+          if(myRev!==rev||run!==fareRev)return;
+          if(!data){pending.textContent='Не удалось показать цены.';return;}
+          var fares=(Array.isArray(data.quotes)?data.quotes:[]).filter(q=>q.currency==='EUR'&&q.kind==='ROUTE_DAY_FROM'&&Number.isFinite(q.amount)&&q.amount>0);
+          if(!fares.length){pending.textContent='На эти даты проверенных цен нет.';return;}
+          var dayFares=fares.filter(f=>f.date===cfg.from);
+          if(dayFares.length){firstFare.hidden=false;firstFare.textContent='На этот день от '+new Intl.NumberFormat('ru',{style:'currency',currency:'EUR',minimumFractionDigits:0}).format(Math.min(...dayFares.map(f=>f.amount)));}
+          pending.textContent='Сохранённые цены из календаря. При покупке могут измениться.';
+          var euro=new Intl.NumberFormat('ru',{style:'currency',currency:'EUR',minimumFractionDigits:0});
+          var dateFmt=new Intl.DateTimeFormat('ru',{timeZone:'UTC',day:'numeric',month:'long'});
+          fares.sort((a,b)=>a.amount-b.amount||a.date.localeCompare(b.date));
+          output.appendChild(mkList(fares.slice(0,5),function(li,fare){
+            var stamp=fare.capturedAt?new Intl.DateTimeFormat('ru',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(fare.capturedAt)):'';
+            li.textContent=dateFmt.format(new Date(fare.date))+' · от '+euro.format(fare.amount)+(fare.source==='VUELING_PUBLIC_CALENDAR'?' · Vueling':'')+(stamp?' · проверено '+stamp:'');
+          }));
+        });
       }
-      var pending=mkSpan('Читаю сохранённые цены…');body.appendChild(pending);
-      var params=new URLSearchParams({origin:cfg.origin,destination:cfg.destination,from,to});
-      fetchJSON('/api/v1/fares/indicative?'+params,myRev).then(function(data){
-        if(myRev!==rev)return;
-        if(!data){pending.textContent='Не удалось прочитать сохранённые цены.';return;}
-        var fares=data.quotes;
-        if(!Array.isArray(fares)||!fares.length){
-          pending.textContent='На эти даты проверенных цен нет.';
-          return;
-        }
-        pending.textContent='Снимки календаря, не цены конкретных рейсов.';
-        var euro=new Intl.NumberFormat('ru',{style:'currency',currency:'EUR',minimumFractionDigits:0});
-        var list=[...fares].filter(q=>q.currency==='EUR'&&q.kind==='ROUTE_DAY_FROM'&&Number.isFinite(q.amount)).sort((a,b)=>a.date.localeCompare(b.date));
-        body.appendChild(mkList(list,function(li,fare){
-          var stamp=fare.capturedAt?new Intl.DateTimeFormat('ru',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(fare.capturedAt)):'';
-          li.textContent=fare.date+' · от '+euro.format(fare.amount)+(fare.source==='VUELING_PUBLIC_CALENDAR'?' · Vueling':'')+(stamp?' · проверено '+stamp:'');
-        }));
-        body.appendChild(mkLink('Сравнить дешёвые даты','../airscan-fares/index.html?destination='+encodeURIComponent(cfg.destination)+'&focus='+encodeURIComponent(from)+'&flex=3'));
-      });
+      radius.addEventListener('change',updateFares);updateFares();
+
     },
     airport:function(cfg){
       var myRev=++rev;
@@ -115,11 +131,14 @@
         if(data.status==='LOADED'&&Array.isArray(data.destinations)&&data.destinations.length){
           var ul=mkList(data.destinations,function(li,d){
             var name=cfg.titleFor?.(d.destination)??d.destination;
-            var link=mkLink(name===d.destination?name:name+' ('+d.destination+')','../airscan-airports/index.html?origin='+encodeURIComponent(d.destination));
+            var link=mkLink(name===d.destination?name:name+' ('+d.destination+')','?airport='+encodeURIComponent(d.destination));
+            if(cfg.onAirport)link.addEventListener('click',e=>{e.preventDefault();cfg.onAirport(d.destination);});
             li.appendChild(link);
           });
-          body.appendChild(mkSpan(data.destinations.length+' прямых направлений по каталогу; это не подтверждение рейса на дату.'));
-          body.appendChild(ul);
+          body.appendChild(mkSpan(data.destinations.length+' прямых направлений. Даты здесь не подтверждены.'));
+          var search=document.createElement('input');search.type='search';search.placeholder='Найти город';search.className='onward-filter';search.setAttribute('aria-label','Найти город в списке направлений');
+          search.addEventListener('input',()=>{[...ul.children].forEach((li,i)=>{const a=data.destinations[i];li.hidden=!(globalThis.AirScanDay?.matches({destination:a.destination,label:cfg.titleFor?.(a.destination)},search.value)??li.textContent.toLowerCase().includes(search.value.toLowerCase()));});});
+          ul.className='onward-list';body.append(search,ul);
         }else{
           body.appendChild(mkSpan('Каталог не загружен'));
         }

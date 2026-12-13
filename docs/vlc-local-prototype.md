@@ -176,7 +176,7 @@ are not used by the scanner. Empty dates remain unknown.
 
 ### Views on the Mac
 
-The day page is the default starting point: date, quick city/IATA filter, and expandable departure times. Use the map or price calendar when needed.
+The map is the main passenger screen: date, quick city/IATA search, map controls, expandable flights, flexible calendar prices and onward airports. The simpler day page remains available as a direct URL.
 
 - http://127.0.0.1:19480/airscan-map/index.html?day=2026-12-17 — click a route line for dated flights and available indicative fares, or an airport point for onward destinations.
 - http://127.0.0.1:19480/airscan-day/index.html — date → observed destinations → detailed flights.

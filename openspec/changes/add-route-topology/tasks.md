@@ -73,6 +73,8 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 - [x] 0.43 Make the day page the default flow: date, city/IATA filter and expandable rows; keep map and indicative calendar linked; verify Bilbao and Ibiza on the running API.
 - [x] 0.44 Publish an owner-only web read replica with map, timestamp and all 14 dates from a single verified AirScan collection; prove cloud read-back, unknown coverage, indicative fare separation, and rejection of unauthenticated writes.
 - [ ] 0.45 Verify the first scheduled end-to-end synchronization, including failed capture retention and cross-month date windows.
+- [x] 0.46 Consolidate the passenger flow into one map-first page: date and quick city search, touch and keyboard map camera, explicit overlap choices, dated flights, flexible cached fares and onward destinations inline. Test at 390px and 1366px in Chromium, including gestures and route selection.
+- [ ] 0.47 Support dated returns for Bilbao and validated nearby airports with explicit ground-transfer time and full-trip cost; a nearby coordinate or onward topology alone must never confirm a return.
 
 ## 1. Domain and persistence after VLC POC
 
