@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirScan · Вылеты из Валенсии</title>
+  <link rel="stylesheet" href="map.css?v=4">
+  <script defer src="../airscan-day/search.js"></script>
+  <script defer src="map-camera.js?v=4"></script>
+  <script defer src="map-geometry.js?v=4"></script>
+  <script defer src="map-details.js?v=4"></script>
+  <script defer src="map.js?v=4"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="kicker"><span class="signal" aria-hidden="true"></span> AIRSCAN <span aria-hidden="true">/</span> VLC</span>
+      <h1>Вылеты из Валенсии</h1>
+      <p>Куда хочешь полететь?</p>
+    </header>
+    <section class="search-panel" aria-label="Поиск вылетов">
+      <form id="filters">
+        <label>Дата вылета <input type="date" id="from" required></label>
+        <input type="date" id="to" hidden aria-label="Конец диапазона">
+        <label class="city-field">Город или аэропорт <input type="search" id="filter" placeholder="Например, Бильбао" aria-controls="destinations" autocomplete="off"></label>
+        <button class="primary">Показать</button>
+      </form>
+      <div class="summary-bar">
+        <p id="status" role="status">Загружаю направления…</p>
+        <label class="only-scheduled"><input type="checkbox" id="only-scheduled" checked> Только с рейсами</label>
+      </div>
+      <p id="sync-status" class="freshness" hidden></p>
+      <div id="quick-routes" class="quick-routes" hidden aria-label="Результаты поиска"></div>
+    </section>
+    <section class="layout" aria-label="Маршруты">
+      <figure>
+        <div id="map-frame">
+          <svg id="map" viewBox="0 0 1064 590" role="group" tabindex="0" aria-label="Карта рейсов. Плюс и минус меняют масштаб."></svg>
+          <div class="map-controls" role="group" aria-label="Управление картой">
+            <button type="button" id="map-zoom-in" aria-label="Приблизить">+</button>
+            <button type="button" id="map-zoom-out" aria-label="Отдалить">−</button>
+            <button type="button" id="map-reset" aria-label="Показать все направления">⟲</button>
+          </div>
+          <span id="map-zoom-status" class="zoom-readout" aria-hidden="true">100%</span>
+        </div>
+        <figcaption>Перетаскивай карту и меняй масштаб двумя пальцами. Линия — рейсы, точка — куда можно полететь дальше.</figcaption>
+        <div id="route-options" class="route-options" hidden aria-live="polite"></div>
+      </figure>
+      <div class="results">
+        <section id="map-detail" class="map-detail" aria-labelledby="map-detail-title" hidden>
+          <h2 id="map-detail-title"></h2>
+          <div id="map-detail-body"></div>
+        </section>
+        <section class="picker" aria-labelledby="destinations-heading">
+          <h2 id="destinations-heading">Направления</h2>
+          <p id="selection" class="sr-only" role="status" hidden></p>
+          <p id="empty" hidden>Ничего не найдено. Проверь дату или название.</p>
+          <ol id="destinations"></ol>
+        </section>
+      </div>
+    </section>
+    <footer><a href="https://www.aena.es/es/infovuelos.html">Расписание Aena</a> · Время Валенсии. Сохранённые цены не гарантируют наличие мест. Геоданные: <a href="https://ourairports.com/data/">OurAirports</a>, <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</footer>
+  </main>
+</body>
+</html>

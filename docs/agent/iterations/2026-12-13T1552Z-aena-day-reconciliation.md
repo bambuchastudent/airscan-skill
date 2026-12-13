@@ -1,0 +1,3 @@
+# Aena day reconciliation: 16 December 2026
+
+Standard Infovuelos UI returned and rendered all 571 rows for the query window 13–16 December. Scoped local extraction kept only the 126 rows dated 16 December. Deterministic parser accepted 124 flight-number observations across 36 destination codes; all matched AirScan search after import. Qwen independently wrote the DOM-versus-normalized and normalized-versus-DB audit. Two visible Aena rows lacked a carrier: LYS LXE452 at 12:00 and MAD ASL7493 at 12:25. Lyon is therefore the one destination from the visible 37 absent in local search. No guessed carriers or external redistribution. On 17 December the current database had only the earlier BIO data.

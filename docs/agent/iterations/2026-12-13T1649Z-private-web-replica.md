@@ -1,0 +1,7 @@
+# AirScan: simple day page and private web replica
+
+The day page now filters by city/IATA without another API request and preserves the selected date in the indicative-fare view. The build and DOM/API tests verify Bilbao (17 Dec), Ibiza (16 Dec), and uncovered 27 Dec. Local Qwen contributed the Madrid-date and city filter helper and drafted the date-query merge; flight row shape and aliases were corrected before testing.
+
+The live Aena form captured 2,211 source rows in 94 s. Of 2,208 normalized candidates, 2,205 were displayed at the exact capture timestamp. The three omitted placeholders are exact matches for a same-capture named-carrier row with the same destination, day, flight number and departure time. The web exporter independently reconciles those and rejects any other mismatch; 119 older retained observations are local-only. Nothing was deleted from local Firestore. The deployed owner-only replica independently returned all 14 days. Browser-DOM checks against the hosted API validated flight details, cached EUR 40 route/day, 56 independent BIO onward destinations and write rejection without the separate key.
+
+The 08:00 Madrid refresh now includes verified outbound web synchronization. The first unattended run is still pending. The UI shows the last accepted snapshot; prices remain indicative, not a live fare feed. PR #10 remains draft until the remaining acceptance gates; workflow #194 passed on retry (six Firestore integration tests, zero failures or skips) at its exact previous head.

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirScan · Поиск рейсов из Валенсии</title>
+  <link rel="stylesheet" href="../airscan-map/map.css">
+  <link rel="stylesheet" href="scan.css">
+  <script defer src="receive-aena-snapshot.js?v=1"></script>
+  <script defer src="scan.js?v=2"></script>
+</head>
+<body>
+  <main>
+    <nav><span class="kicker">AIRSCAN / VLC</span> <a href="../airscan-day/index.html">По дате</a> <a href="../airscan-map/index.html">Карта направлений</a></nav>
+    <header>
+      <h1>Рейсы из Валенсии</h1>
+      <p>Выбери город и даты. Расписание рейсов, без цен и наличия мест.</p>
+    </header>
+    <form id="query">
+      <label>Куда <input required id="city" list="airports" autocomplete="off" placeholder="Например, Bilbao или BIO"></label>
+      <datalist id="airports"></datalist>
+      <label>С <input required type="date" id="from"></label>
+      <label>По <input required type="date" id="to"></label>
+      <button id="submit" disabled>Найти рейсы</button>
+    </form>
+    <details id="aena-panel" hidden>
+      <summary>Импортировать расписание Aena</summary>
+      <p id="aena-direct-help" hidden>Один раз перетащи ссылку в панель закладок. Затем <a href="https://www.aena.es/es/infovuelos.html" target="_blank" rel="noopener noreferrer">открой табло Aena</a>, выполни поиск вылетов из Валенсии и нажми эту закладку на странице с результатами.</p>
+      <p id="aena-bookmarklet-row" hidden><a id="aena-bookmarklet">Передать рейсы в AirScan</a></p>
+      <p id="aena-direct-status" role="status"></p>
+      <button id="aena-direct-submit" type="button" hidden>Подтвердить импорт из Aena</button>
+      <p>Или выбери JSON из Infovuelos. Сохраняются только строки, которые были загружены на табло.</p>
+      <form id="aena-upload">
+        <label>Снимок Infovuelos <input id="aena-file" type="file" accept=".json,application/json" required></label>
+        <button id="aena-submit">Импортировать</button>
+      </form>
+      <p id="aena-status" role="status"></p>
+    </details>
+    <p id="provider">Источник: загруженные снимки Aena Infovuelos.</p>
+    <p id="status" role="status">Загружаю список направлений…</p>
+    <section id="results" aria-label="Расписание"></section>
+    <footer>Время местное, Валенсия. Разные номера могут относиться к одному рейсу. Если строк нет, это не означает, что рейсов нет.
+      <a href="https://www.aena.es/es/infovuelos.html">Расписание Aena</a>
+    </footer>
+  </main>
+</body>
+</html>

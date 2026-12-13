@@ -1,0 +1,8 @@
+# RT-1 parser review by local Qwen 4
+
+- Exact code reviewed: `cf72455295d521fe571e086b358dcf3bd9a0fb56` (PR #8); only public Java/test diff and numerical results. Fresh model conversation, but the same model previously advised on source selectors. No claim of external human verification or a second model.
+- **Qwen verdict: READY_WITH_FOLLOWUPS.** Supporting evidence supplied to the model: Java 25 worker 12/12; actual private capture reported 87 airport identities, 32 labels, 128 exact associations; old parser returned 0/PARTIAL. The reviewer did not run these commands or examine the private DOM/fixture.
+- **Acceptance blocker:** reviewer could not independently reproduce the catalog reconciliation or fixture provenance from the supplied material. Preserve the capture/excerpt privately. Exact-commit CI was still running when the review was made. Do not mark 0.3/0.4 accepted on this verdict alone.
+- **Parser finding:** the direct-child semantic airline list selector is correct on the captured layout; wrapper drift is worth a regression test if observed. Unrecognised non-empty labels under a recognised carrier field already prevent publication. The additional `div` claim in the model's review was not supported by the selector.
+- **Discarded false positive:** Qwen suggested that a legacy `<tr role="row">` could hit the semantic branch. The explicit `!"tr".equals(row.normalName())` guard prevents that.
+- **Disposition:** keep PR #8 in Draft. Next: check exact CI and privately review original DOM/excerpt and comparative output. No RT-2 advance, merge, or source redistribution is authorised by this report.

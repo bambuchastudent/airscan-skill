@@ -1,0 +1,5 @@
+# AirScan: trips first, then a price map
+
+- Published a verified pair digest from Valencia, filtering out incomplete reverse coverage. Provider evidence now distinguishes Vueling and Ryanair, does not overwrite unrelated records, and retains per-offer timestamps. Tested exact cents and the Portugal offset. Local Qwen checked the new readings; its initial outbound/return inference and later budget ranking were rejected, and deterministic checks enforce direction and totals.
+- The 24-hour price index enforces known dates/ranges, ignores future timestamps, labels old or unsearched dates, and does not infer a market-wide negative from one carrier. The Vueling calendar pilot (three routes, not all destinations) was added to the existing morning run; the first unattended execution remains unverified.
+- Replaced the first screen with 2–3 verified trips; map remains on the same page. Default lines: zero. A point selection selects one line. Kept screen-size marker/labels at maximum zoom, omitted overlapping labels and color-coded only observed prices. Local tests covered retry and empty data, no continued loading, and verified the map/price contract.

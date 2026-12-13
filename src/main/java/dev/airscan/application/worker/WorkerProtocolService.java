@@ -2,6 +2,7 @@ package dev.airscan.application.worker;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.airscan.application.port.ObservationArchive;
+import dev.airscan.application.route.VlcBatch;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
@@ -35,6 +36,19 @@ public final class WorkerProtocolService {
     return id;
   }
 
+  public String seedManualVlcJob(String kind) {
+    if (!VlcBatch.supported(kind)) {
+      throw new IllegalArgumentException("Unknown manual VLC job kind");
+    }
+    String id = UUID.randomUUID().toString();
+    store.seed(id, "manual:" + kind, clock.instant());
+    return id;
+  }
+
+  public java.util.List<VlcBatch> vlcBatches() {
+    return store.acceptedRoutePayloads().stream().map(VlcBatch::parse).toList();
+  }
+
   public WorkerProtocolStore.Lease lease(WorkerPrincipal worker, String jobId) {
     return store
         .acquire(jobId, worker.workerId(), clock.instant(), LEASE_LIFETIME)
@@ -54,7 +68,11 @@ public final class WorkerProtocolService {
     requireId(jobId);
     requireId(leaseId);
     requireId(batchId);
-    byte[] content = normalize(normalizedPayload);
+    VlcBatch routeBatch = readRouteBatch(normalizedPayload);
+    byte[] content =
+        routeBatch == null
+            ? normalize(normalizedPayload)
+            : routeBatch.canonical().getBytes(java.nio.charset.StandardCharsets.UTF_8);
     String hash = sha256(content);
     // Authoritative idempotent replay is checked BEFORE lease expiry. A
     // previously committed response may have been lost and the lease expired.
@@ -72,7 +90,20 @@ public final class WorkerProtocolService {
     // Avoid archiving malformed or currently unauthorized attempts. The final
     // transaction rechecks ownership, expiry and unique acceptance atomically.
     store.requireActive(jobId, leaseId, worker.workerId(), clock.instant());
-    var reference = archive.archive("synthetic-poc", batchId, content);
+    var reference =
+        archive.archive(routeBatch == null ? "synthetic-poc" : routeBatch.kind(), batchId, content);
+    if (routeBatch != null) {
+      return store.acceptRoute(
+          jobId,
+          leaseId,
+          batchId,
+          worker.workerId(),
+          hash,
+          reference,
+          clock.instant(),
+          routeBatch.kind(),
+          routeBatch.canonical());
+    }
     return store.accept(
         jobId, leaseId, batchId, worker.workerId(), hash, reference, clock.instant());
   }
@@ -86,6 +117,21 @@ public final class WorkerProtocolService {
 
   public Optional<WorkerProtocolStore.Accepted> accepted(String jobId) {
     return store.accepted(jobId);
+  }
+
+  private VlcBatch readRouteBatch(String payload) {
+    if (payload == null || payload.length() > 96_000) {
+      throw new IllegalArgumentException("Invalid worker payload size");
+    }
+    try {
+      var json = mapper.readTree(payload);
+      if (json != null && VlcBatch.supported(json.path("kind").asText())) {
+        return VlcBatch.parse(payload);
+      }
+      return null;
+    } catch (com.fasterxml.jackson.core.JsonProcessingException invalid) {
+      throw new IllegalArgumentException("Malformed worker payload", invalid);
+    }
   }
 
   private byte[] normalize(String payload) {

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirScan · Вылеты из Валенсии по дате</title>
+  <link rel="stylesheet" href="day.css">
+  <script defer src="search.js"></script>
+  <script defer src="day.js"></script>
+</head>
+<body>
+  <main>
+    <nav><span>AIRSCAN / VLC</span><a href="../airscan-map/index.html">Карта</a><a href="../airscan-fares/index.html">Дешёвые даты</a> <a href="../airscan-airports/index.html">Аэропорты</a></nav>
+    <header>
+      <h1>Куда летят из Валенсии</h1>
+      <p>Выбери день и открой направление, чтобы увидеть время и авиакомпанию.</p>
+    </header>
+    <form id="date-form">
+      <button id="prev-day" type="button" aria-label="Предыдущий день">←</button>
+      <label for="day">Дата вылета</label>
+      <input id="day" type="date" name="day" required>
+      <button id="next-day" type="button" aria-label="Следующий день">→</button>
+      <button id="find-day" type="submit">Показать</button>
+      <label class="sr-only" for="direction-filter">Город или код аэропорта</label>
+      <input id="direction-filter" type="search" placeholder="Город или код · Бильбао, BIO" autocomplete="off">
+    </form>
+    <noscript>Для показа расписания нужен JavaScript.</noscript>
+    <p id="report" class="report" role="status">Загружаю расписание…</p>
+    <section id="directions" aria-label="Направления"></section>
+    <footer>Источник: расписание Aena. Время местное, Валенсия. Несколько номеров могут относиться к одному рейсу. Данные не показывают наличие мест.</footer>
+  </main>
+</body>
+</html>

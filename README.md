@@ -1,5 +1,7 @@
 # AirScan
 
+**Local Valencia flight catalog, date search and map:** see the [VLC prototype quickstart](docs/vlc-local-prototype.md).
+
 AirScan is a **distributed, local-friendly travel graph, low-cost route crawler, and fare observation system**.
 
 Its purpose is to maintain a reusable local knowledge base of direct flight routes, observed fares, nearby airports, and ground-transport connections so route discovery does not have to start from web search every time.

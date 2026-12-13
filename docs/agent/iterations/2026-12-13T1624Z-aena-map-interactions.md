@@ -1,0 +1,3 @@
+# Aena map: route versus endpoint
+
+Qwen wrote the route/airport panel; integration corrected payload fields (quotes/amount), null handling, and onward links. The actual Mac view connects the line to selected-date schedule and explicitly indicative cached quotes, and its endpoint to the independently captured topology. Verified on port 19481 then the user port 19480: VLC–BIO on 17 Dec shows VLG1715 and the recorded Vueling minimum €40; BIO marker shows 56 onward directions; a deliberately delayed price response cannot overwrite the airport panel. No real return search or live fare feed yet. Source code is unchanged by private airline/Aena sample data; those remain on the Mac.

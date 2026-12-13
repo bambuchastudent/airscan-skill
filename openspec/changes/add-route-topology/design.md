@@ -86,6 +86,14 @@ The exact resource name may change during implementation, but the contract must:
 - never invent a fare;
 - distinguish no matching positive observations, absent date-source coverage, and provider/scan failure; empty positive results are not evidence of no flights.
 
+### RT-1 manual one-shot topology import (PR #8 architecture correction)
+
+The Aena VLC source is updated **rarely and only when a human explicitly initiates** an import, not through a scheduled crawler. RT-1 provides a Java CLI consuming a user-saved, fully rendered local browser HTML/DOM export; the user captures the source by deliberately saving the public page or manually exporting the rendered `<main>` DOM. This CLI never fetches URLs, authenticates to Aena, modifies Firestore, schedules polling or bypasses anti-bot controls. A user may refresh the local catalog later by running the same command with a new captured file and timestamp.
+
+The CLI must identify advertised destination IATA codes (rightmost airport code for city/airport pairs such as `(MIL) (TSF)`), retain website-listed carrier associations as **listed**, preserve unknowns, diagnose malformed candidates/duplicates and reconcile unique results with the **count advertised by the saved source** if present. No number (historically 84, later 81) is hardcoded as an invariant. Incomplete or uncertain parsing must not replace a previous accepted snapshot. Output is local versioned JSON with deterministic ordering, source SHA-256, capture time, source URL and importer/coverage diagnostics; worker/control-plane ingestion is still RT-2.
+
+A fabricated HTML table demonstrating visible labels is **not a genuine Aena DOM fixture**. For task 0.4 independent acceptance, a minimal sanitized fixture must retain the actual copied element hierarchy of a public, rendered Aena snapshot, and its candidate counts must reconcile. Full copyright-protected page captures stay user-local; neither a permission grant for redistribution nor complete current coverage is implied. See `docs/aena-manual-import.md`.
+
 ### Source selection and coverage
 
 **Topology first: origin VLC, all carriers.** Research the official Aena Valencia airport destinations list as the first candidate: https://www.aena.es/en/valencia/airlines-destinations/airport-destinations.html. It currently advertises a broad airport-wide destination network with carrier associations, but is a *published route catalog*, not a date-by-date schedule. Verify parsing, actual source scope, completeness limitations and freshness; do not hardcode a current count as an invariant.
@@ -140,8 +148,8 @@ Geographic candidate generation remains after the VLC POC. Store airport coordin
 ### RT-1 — airport-wide VLC topology contracts and source validation
 
 - define minimal domain, canonical airport-pair route identity and provenance;
-- research/verify official Aena VLC destination catalog as the topology candidate (not Ryanair);
-- capture sanitized offline fixtures and test parsing;
+- validate manually captured official Aena VLC destination HTML/DOM as the topology candidate (not Ryanair);
+- provide a one-shot local file importer and sanitized source-native offline fixtures with deterministic parsing/reconciliation tests;
 - define separate date evidence provider contract and plan, without prematurely choosing one airline;
 - design endpoints for the complete known VLC route catalog and date annotation.
 
@@ -194,3 +202,81 @@ Return to `add-distributed-control-plane` tasks 4.1–4.5 for deployed POC, then
 - [Live smoke non-determinism] -> deterministic CI validates fixtures/contracts; live evidence is timestamped and explicitly non-gating where appropriate.
 - [Firestore write/index cost] -> reuse accepted idempotent ingestion and keep POC materialization minimal.
 - [Cloud work delayed] -> intentional: first prove user value locally, then deploy the proven slice.
+
+
+### RT-2/RT-3/RT-4 implementation slice (2026-12-13)
+
+Use separate versioned topology and positive-date batches over the existing authenticated
+worker HTTP and SQLite outbox. Accept projected normalized payloads in the same Firestore
+transaction as the lease result. Read the most recent complete VLC catalog by source
+capture time and retain dated observations separately; ignore dated observations not
+linked to a route in that catalog. No change to synthetic result semantics. Staleness and
+partial date coverage are explicit. For the first date source, accept a manual observation
+of a specified day on an individual official airline route page; no fetch from worker,
+fare storage or implied all-airline schedule completeness.
+
+The same localhost app serves a lightweight map backed by the REST queries, not by a
+second copy of the catalog. Airport locations and land outlines come from public-domain
+datasets; absent coordinates stay visible in the list. Map lines are schematic, not flight
+tracks. No hosted deployment, map tiles or external requests at runtime.
+
+Destination selection lives below the map at every screen width. Catalog requests are
+independent of map assets; missing geometry falls back to a text list and status.
+The private offline preview is a snapshot, not an API deployment. It includes a
+pre-rendered map and list so a viewer that disables JavaScript can still show the data.
+
+## Manual Infovuelos POC extension
+
+Select VLC departures and dates in the official Infovuelos UI. A browser snippet reads only
+loaded result rows and produces a private JSON file with source counter, query dates and
+unique positive route/date/listed-carrier observations. It never clicks, paginates or fetches.
+No negatives, coverage claims or underlying aircraft identities are inferred, even if the
+reported and loaded counts agree. Cancelled or unidentified rows do not become positives.
+The worker validates the capture envelope and submits a distinct authenticated batch kind;
+the service validates normalized rows, source URL and Valencia-local date bounds. Existing
+Ryanair evidence remains compatible. The date UI distinguishes Aena schedule evidence from
+airline observations and topology carrier names. No historic rows, raw snapshots, or
+operational records are published to the repository. No longer-horizon source in this change.
+
+The same localhost AirScan includes an independent schedule view (not a map mode). It resolves
+the typed city from existing airport names, accepts IATA directly, and groups the existing REST
+search results by civil date. Optional paired flight number and displayed local time extend only
+Infovuelos observations; older date-only rows remain readable and unchanged when serialized.
+Distinct numbers remain distinct listings, even when day/time match. The map summarizes by
+day and source-labelled carrier to preserve its universal route overview. The exporter iterates
+all independent .listado blocks, resetting the current day for each before validating rows.
+
+### Optional Cirium Sky adapter
+Use the published Cirium Sky departures-by-route/date contract with a local-only, explicitly
+enabled control-plane adapter. One provider call per VLC route/date, up to 7 upcoming days
+per explicit search, one in-flight search and at most 14 attempts per rolling minute.
+This is a user-triggered schedule query, not web automation, paid onboarding or a production
+crawler. Use a server-only token; fixed HTTPS origin, no redirects, short timeouts, bounded
+JSON body. No on-disk retention of vendor payloads. Complete, partial, denied, throttled,
+disabled and unavailable results are explicit; only a verified positive provider date
+overrides imported rows for that date in the scanner presentation. The map uses only the
+existing read-only catalog. Contract entitlement and live account validation remain separate.
+
+### Free FIDS provider (supersedes opt-in Cirium as active scanner provider)
+AeroDataBox RapidAPI Basic is $0/month, 400 units with a hard limit; the official FIDS airport
+departure endpoint is Tier 2 (2 units each) and windows are at most 12 local hours. The scanner
+loads two VLC windows per date and filters locally, with a bounded 10-minute memory cache keyed
+only by airport/date/half, shared across city searches. It uses no paid tiers or subscriptions.
+A separate local, lock-protected rolling 32-day ledger reserves at most 180 attempts (360 units)
+before sending; broken/missing usable configuration fails closed. Scheduling uses future civil
+dates and fixed HTTPS origin. Keep imported observations as fallback, distinguish upstream gaps,
+and do not retain provider data on disk. Attribution is required on the Basic plan.
+
+### Aena-only browser import (supersedes the experimental live provider)
+The scanner displays local observations only. A narrow, explicitly enabled loopback endpoint
+accepts one bounded JSON Infovuelos export per user action, requires the browser's exact local
+origin, and validates source, time window, row counts and canonical payload before mutation.
+The local UI uses a distinct server-asserted principal with the existing job/lease/archive
+path, not the public bearer-authenticated worker endpoint or a browser-held credential.
+Duplicate source hashes return the previous status without seeding another job. This is
+not unattended collection, global configuration, a provider integration or a cloud endpoint.
+
+
+### User-triggered direct Aena transfer
+
+A local scanner link installs a bookmarklet compiled from the same existing validator and exporter, with a different delivery callback. The bookmarklet only captures already rendered rows after an explicit click on the official Spanish Infovuelos page. It opens the local scanner and sends the normalized snapshot via an origin- and window-pinned message handshake. The URL carries a mode marker only. The scanner shows a pending snapshot and does not upload until explicitly confirmed. The existing loopback import guard and backend validation still apply. The file flow remains as a fallback; no crawler, background collection, external requests by the scanner, or CORS relaxation is added.
