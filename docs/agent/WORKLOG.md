@@ -444,3 +444,9 @@ change complete/archive or begin Iteration 2 before that review.
 - Scope: add-route-topology 0.3/0.4, PR #8 baseline `7274200`; worker parser and regression tests only. Source is a browser-rendered local capture, never a new network acquisition path. See [iteration evidence](iterations/2026-12-13T1226Z-aena-rendered-semantic-table.md).
 - Verified baseline 0 and `PARTIAL`; new Java 25 CLI yields 87 and `COMPLETE`; exact reconciliation with an independent browser mapping: 87 airports, 32 labels, 128 pairs, no rejects or duplicates. Worker compile plus 12/12 JUnit PASS. OpenSpec 1.14.0 strict and diff whitespace checks PASS. Maven environment DNS failed; no local full CI run. Graphify/Serena not installed in this workspace; exact symbol references checked. No formal transition/model changed.
 - Full DOM, source-native excerpt and browser mapping stay private and untracked. Public automated tests use independently authored markup. Independent acceptance and CI pending; do not merge or start RT-2/RT-3.
+
+
+## 2026-12-13 — RT-1 separate Qwen review
+
+- Reviewed exact `cf72455295d521fe571e086b358dcf3bd9a0fb56` for OpenSpec 0.3/0.4 using local Qwen 4 in a fresh conversation, supplying the Java/test diff and measured evidence only. Qwen returned READY_WITH_FOLLOWUPS. [Review report](../reviews/add-route-topology/2026-12-13-qwen-rt1-review.md).
+- Verified the legacy-row allegation against its explicit guard and discarded it. Carrier selector matches the captured layout; the finding is a drift risk, not an observed loss. Raw private capture/excerpt not provided to the model; it did not repeat local tests. No production code, formal proofs, checkboxes, merge state or release gates changed.

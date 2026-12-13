@@ -10,6 +10,8 @@
 - [ ] 0.4 Implement a manual one-shot Java file importer; verify it against a **minimal genuine source-native Aena rendered-DOM fixture** with offline tests, source candidate reconciliation, duplicates, malformed/missing IATA, multiple/unknown listed carriers, completeness diagnostics and atomic published-snapshot preservation. Do not commit full restricted HTML; a synthetic HTML mock alone is insufficient.
 - [x] 0.5 Design local topology endpoint plus inclusive date-range query with explicit CONFIRMED versus UNKNOWN/UNCOVERED semantics. Research date sources without prematurely choosing a single-airline solution.
 
+**RT-1 review checkpoint (2026-12-13):** [local Qwen review](../../../docs/reviews/add-route-topology/2026-12-13-qwen-rt1-review.md) of `cf72455` returned `READY_WITH_FOLLOWUPS`. Real-capture reconciliation passed locally; 0.3/0.4 remain open pending exact-commit CI and private fixture/provenance review. PR #8 remains draft.
+
 ### RT-2 — real airport-wide VLC topology
 
 - [ ] 0.6 Implement and execute one official airport-wide VLC topology source adapter (Aena if validated); do not hardcode current destination count.
