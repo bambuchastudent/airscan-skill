@@ -11,26 +11,27 @@
   <main>
     <header><span class="kicker">AIRSCAN / VLC</span>
       <h1>Куда лететь из Валенсии</h1>
-      <p>Каталог прямых направлений и подтверждённые даты. Без цен и пересадок.</p></header>
+      <p>Прямые направления и загруженное расписание. Без цен и наличия мест.</p></header>
     <form id="filters">
       <label>С <input type="date" id="from" required></label>
       <label>По <input type="date" id="to" required></label>
-      <button>Проверить даты</button>
+      <button>Показать расписание</button>
     </form>
     <p id="status" role="status">Загружаю каталог…</p>
     <section class="layout" aria-label="Маршруты">
       <figure><svg id="map" viewBox="0 0 1064 590" role="img" aria-label="Карта прямых направлений из Валенсии"></svg>
-      <figcaption><span class="confirmed">● Дата подтверждена</span><span class="unknown">● Нет подтверждённых данных</span></figcaption></figure>
+      <figcaption><span class="confirmed">● Есть запись в расписании</span><span class="unknown">● Нет данных на выбранные даты</span></figcaption></figure>
       <section class="picker" aria-labelledby="destinations-heading">
         <h2 id="destinations-heading">Выбрать направление</h2>
         <label>Аэропорт или код <input type="search" id="filter" placeholder="Например, POZ" aria-controls="destinations"></label>
+        <label class="only-scheduled"><input type="checkbox" id="only-scheduled"> Только с рейсами в расписании</label>
         <p id="selection" role="status" hidden></p>
         <p id="empty" hidden>Ничего не найдено.</p>
         <ol id="destinations"></ol>
       </section>
     </section>
-    <p class="note">Линии схематичные, не траектории самолётов. Отсутствие данных не означает, что рейсов нет.</p>
-    <footer>Геоданные: <a href="https://ourairports.com/data/">OurAirports</a>, <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</footer>
+    <p class="note">Линии схематичные. Расписание может меняться. Aena показывает авиакомпанию из строки табло, не обязательно выполняющую рейс. Отсутствие данных не означает, что рейсов нет.</p>
+    <footer>Расписание: <a href="https://www.aena.es/es/infovuelos.html">Aena Infovuelos (до 14 дней)</a>. Геоданные: <a href="https://ourairports.com/data/">OurAirports</a>, <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</footer>
   </main>
 </body>
 </html>

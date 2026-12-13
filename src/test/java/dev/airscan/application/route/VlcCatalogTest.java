@@ -87,4 +87,68 @@ class VlcCatalogTest {
     assertTrue(
         outside.destinations().stream().allMatch(row -> "UNKNOWN".equals(row.availability())));
   }
+
+  private static String infovuelos(String dates, int count) {
+    return """
+        {"kind":"vlc-infovuelos-v1","capturedAt":"2026-12-13T23:30:00Z",
+        "sourceUrl":"https://www.aena.es/es/infovuelos.html","sourceSha256":"%s",
+        "candidateCount":%d,"routes":[],"dates":%s}
+        """
+        .formatted(HASH, count, dates);
+  }
+
+  @Test
+  void importsListedAirlinesAndKeepsMissingDatesUnknown() {
+    var catalog =
+        VlcBatch.parse(
+            topology(
+                "2026-12-13T10:00:00Z",
+                """
+        [{"destination":"AMS","listedCarriers":["KLM"]},
+         {"destination":"ORY","listedCarriers":["VUELING"]}]
+        """,
+                2));
+    var schedule =
+        VlcBatch.parse(
+            infovuelos(
+                """
+        [{"destination":"AMS","carrier":"Example Air","date":"2026-12-14"},
+         {"destination":"AMS","carrier":"Partner Air","date":"2026-12-14"}]
+        """,
+                2));
+    var result =
+        VlcCatalog.query(
+                List.of(catalog, schedule),
+                RouteSearchQuery.parse("VLC", "2026-12-14", "2026-12-14"),
+                Instant.parse("2026-12-15T00:00:00Z"))
+            .orElseThrow();
+    assertEquals("PARTIAL", result.dateCoverage());
+    assertEquals(
+        List.of("Example Air", "Partner Air"),
+        result.destinations().getFirst().confirmedDays().stream()
+            .map(VlcCatalog.FlightDay::carrier)
+            .toList());
+    assertEquals(List.of("KLM"), result.destinations().getFirst().listedCarriers());
+    assertTrue(result.destinations().getFirst().confirmedDays().getFirst().source().stale());
+    assertEquals("UNKNOWN", result.destinations().getLast().availability());
+  }
+
+  @Test
+  void rejectsDatesOutsideValenciaHorizonAndDuplicateCarrierNames() {
+    var row =
+        """
+        {"destination":"AMS","carrier":"Example Air","date":"2026-12-14"}
+        """;
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> VlcBatch.parse(infovuelos("[" + row.replace("12-14", "12-13") + "]", 1)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> VlcBatch.parse(infovuelos("[" + row.replace("12-14", "12-29") + "]", 1)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            VlcBatch.parse(
+                infovuelos("[" + row + "," + row.replace("Example", "EXAMPLE") + "]", 2)));
+  }
 }

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeMap;
 
@@ -46,7 +47,7 @@ public final class VlcCatalog {
             topology -> {
               var dayBatches =
                   batches.stream()
-                      .filter(batch -> VlcBatch.DATES.equals(batch.kind()))
+                      .filter(batch -> !VlcBatch.TOPOLOGY.equals(batch.kind()))
                       .sorted(byCapture.reversed())
                       .toList();
               var destinations = new ArrayList<Destination>();
@@ -58,8 +59,12 @@ public final class VlcCatalog {
                       if (route.destination().equals(row.destination())
                           && range.includes(LocalDate.parse(row.date()))) {
                         days.putIfAbsent(
-                            row.date() + ":" + row.carrier(),
-                            new FlightDay(row.date(), row.carrier(), source(batch, now, 7)));
+                            row.date() + ":" + carrierKey(row.carrier()),
+                            new FlightDay(
+                                row.date(),
+                                row.carrier(),
+                                source(
+                                    batch, now, VlcBatch.INFOVUELOS.equals(batch.kind()) ? 1 : 7)));
                       }
                     }
                   }
@@ -85,6 +90,11 @@ public final class VlcCatalog {
                           : "UNCOVERED",
                   List.copyOf(destinations));
             });
+  }
+
+  private static String carrierKey(String carrier) {
+    // The original single-route evidence used an ICAO code; Aena provides a display name.
+    return "RYR".equals(carrier) ? "RYANAIR" : carrier.toUpperCase(Locale.ROOT);
   }
 
   private static Source source(VlcBatch batch, Instant now, int staleAfterDays) {

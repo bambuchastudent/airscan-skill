@@ -78,3 +78,28 @@ On mobile and desktop, the searchable destination list is directly below the map
 destination highlights its line and displays its status. The list still works if map assets fail.
 To check the selector with synthetic fixture data, make jsdom 26 available on Node's module path and run
 `node scripts/verify-route-map.cjs`.
+
+## Import real Aena schedule dates
+
+1. Open [Infovuelos](https://www.aena.es/es/infovuelos.html), choose **Salidas** from
+   **Valencia**, set the date range, and press **Buscar**. Check the direction/date range on
+   the results. Click **Ver más** manually if you want to include more result rows.
+2. Run the contents of `scripts/export-aena-infovuelos.js` in the browser developer console
+   while on the Spanish Infovuelos results page. Save the generated JSON locally; do not commit it.
+   The script only reads loaded DOM rows and does not request additional results.
+3. With the local worker credentials from the start instructions and the worker built:
+
+   ```bash
+   java -cp 'worker/target/classes:worker/target/dependency/*' \
+     dev.airscan.worker.VlcManualWorker infovuelos \
+     http://127.0.0.1:8080 /local/path/vlc.sqlite /local/path/airscan-infovuelos.json
+   ```
+
+4. Refresh the map and set the search dates. The list shows the source-listed airline for
+   each observed date and, separately, airlines in the route catalog. Optional **Только с
+   рейсами в расписании** filters the map and list.
+
+Infovuelos has a short (up to 14 days) horizon; missing/unloaded/filtered/cancelled rows do not
+prove no flights. The importer takes up to 500 distinct positive route/date/carrier observations per
+export; split a larger import into narrower date ranges. An airline listed alongside a codeshare is
+not necessarily the operating carrier. The map shows schedules, not seats, quotes, or prices.

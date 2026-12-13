@@ -224,3 +224,16 @@ Destination selection lives below the map at every screen width. Catalog request
 independent of map assets; missing geometry falls back to a text list and status.
 The private offline preview is a snapshot, not an API deployment. It includes a
 pre-rendered map and list so a viewer that disables JavaScript can still show the data.
+
+## Manual Infovuelos POC extension
+
+Select VLC departures and dates in the official Infovuelos UI. A browser snippet reads only
+loaded result rows and produces a private JSON file with source counter, query dates and
+unique positive route/date/listed-carrier observations. It never clicks, paginates or fetches.
+No negatives, coverage claims or underlying aircraft identities are inferred, even if the
+reported and loaded counts agree. Cancelled or unidentified rows do not become positives.
+The worker validates the capture envelope and submits a distinct authenticated batch kind;
+the service validates normalized rows, source URL and Valencia-local date bounds. Existing
+Ryanair evidence remains compatible. The date UI distinguishes Aena schedule evidence from
+airline observations and topology carrier names. No historic rows, raw snapshots, or
+operational records are published to the repository. No longer-horizon source in this change.

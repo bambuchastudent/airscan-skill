@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,9 @@ public record VlcBatch(
     List<DateRow> dates) {
   public static final String TOPOLOGY = "vlc-topology-v1";
   public static final String DATES = "vlc-dates-v1";
+  public static final String INFOVUELOS = "vlc-infovuelos-v1";
+  private static final String AENA_INFOVUELOS = "https://www.aena.es/es/infovuelos.html";
+  private static final ZoneId VALENCIA = ZoneId.of("Europe/Madrid");
   public static final String AENA =
       "https://www.aena.es/en/valencia/airlines-destinations/airport-destinations.html";
   public static final String RYANAIR =
@@ -37,7 +41,7 @@ public record VlcBatch(
   public record DateRow(String destination, String carrier, String date) {}
 
   public static boolean supported(String kind) {
-    return TOPOLOGY.equals(kind) || DATES.equals(kind);
+    return TOPOLOGY.equals(kind) || DATES.equals(kind) || INFOVUELOS.equals(kind);
   }
 
   public static VlcBatch parse(String payload) {
@@ -112,6 +116,30 @@ public record VlcBatch(
         }
         output.sort(java.util.Comparator.comparing(DateRow::date));
         return new VlcBatch(kind, capturedAt, url, sha, n, List.of(), List.copyOf(output));
+      }
+      if (INFOVUELOS.equals(kind)
+          && AENA_INFOVUELOS.equals(url)
+          && routes.isEmpty()
+          && dates.size() == n) {
+        LocalDate captureDay = Instant.parse(capturedAt).atZone(VALENCIA).toLocalDate();
+        var output = new TreeMap<String, DateRow>();
+        for (JsonNode row : dates) {
+          String airport = airport(row);
+          String carrier = text(row, "carrier", 120).strip();
+          LocalDate day = LocalDate.parse(text(row, "date", 10));
+          if (row.size() != 3
+              || carrier.equals("-")
+              || carrier.chars().anyMatch(Character::isISOControl)
+              || day.isBefore(captureDay)
+              || day.isAfter(captureDay.plusDays(14))) {
+            throw invalid();
+          }
+          String identity = airport + ":" + day + ":" + carrier.toUpperCase(Locale.ROOT);
+          if (output.put(identity, new DateRow(airport, carrier, day.toString())) != null) {
+            throw invalid();
+          }
+        }
+        return new VlcBatch(kind, capturedAt, url, sha, n, List.of(), List.copyOf(output.values()));
       }
       throw invalid();
     } catch (JsonProcessingException | DateTimeParseException malformed) {

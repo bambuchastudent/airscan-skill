@@ -142,3 +142,18 @@ The map SHALL NOT infer any flight availability from geometry or topology.
 - **THEN** the page SHALL place a searchable destination list below the map at every viewport width
 - **AND** choosing a list entry SHALL show its flight-date status and highlight its line when coordinates are available
 - **AND** a failure to load map assets SHALL NOT make the destination list unavailable
+
+### Requirement: Manual VLC Infovuelos date observations
+AirScan SHALL accept user-initiated exports of Aena Infovuelos VLC departures as positive
+schedule evidence with capture time and provenance, without requesting extra pages itself.
+The date horizon SHALL NOT exceed fourteen days from the Valencia-local capture date.
+
+#### Scenario: Paginated or filtered table
+- **WHEN** a result is incomplete or filtered
+- **THEN** only explicitly observed non-cancelled departure dates SHALL be recorded
+- **AND** a missing row SHALL NOT assert “no flights” or delete historical positive observations
+
+#### Scenario: Carrier names on the map
+- **WHEN** a route matches the selected dates
+- **THEN** the map SHALL show the airline displayed by the date source, separately from route-catalog airlines
+- **AND** it SHALL NOT infer the operating carrier, count physical flights from codeshares, or claim seats are available.

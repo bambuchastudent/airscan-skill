@@ -17,9 +17,9 @@ async function verify(failGeometry) {
       if (target.startsWith("/api/v1/routes/search?")) {
         const confirmed = !target.includes("from=2026-01-02");
         return {ok:true,json:async()=>({origin:"VLC",topologySource:source,destinations:[
-          {destination:"BBB", availability:"UNKNOWN", confirmedDays:[]},
+          {destination:"BBB", listedCarriers:["Catalog Air"], availability:"UNKNOWN", confirmedDays:[]},
           {destination:"AAA", availability:confirmed?"CONFIRMED":"UNKNOWN",
-            confirmedDays:confirmed?[{date:"2026-01-01",carrier:"Example Air",source}]:[]}
+            confirmedDays:confirmed?[{date:"2026-01-01",carrier:"Example Air",source:{...source,url:"https://www.aena.es/es/infovuelos.html"}}]:[]}
         ]})};
       }
       if (failGeometry) return {ok:false,status:404};
@@ -31,13 +31,20 @@ async function verify(failGeometry) {
     assert.ok(el("map").compareDocumentPosition(el("destinations")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
     assert.equal(el("destinations").children.length,2);
     assert.equal(el("map").querySelectorAll("circle").length,failGeometry?0:3);
+    assert.match(el("destinations").textContent,/В каталоге: Catalog Air/);
+    const scheduled=el("only-scheduled");
+    scheduled.checked=true;
+    scheduled.dispatchEvent(new w.Event("change"));
+    assert.equal(el("destinations").children.length,1);
+    scheduled.checked=false;
+    scheduled.dispatchEvent(new w.Event("change"));
     const filter = el("filter");
     filter.value = failGeometry?"AAA":"Example A";
     filter.dispatchEvent(new w.Event("input"));
     assert.equal(el("destinations").children.length,1);
     el("destinations").querySelector("button").click();
     assert.equal(el("destinations").querySelector("button").getAttribute("aria-pressed"),"true");
-    assert.match(el("selection").textContent,/AAA.*2026-01-01/);
+    assert.match(el("selection").textContent,/AAA.*2026-01-01 · Example Air \(Aena\)/);
     assert.equal(!!el("map").querySelector('[data-selected-route="AAA"]'),!failGeometry);
     el("from").value=el("to").value="2026-01-02";
     el("filters").dispatchEvent(new w.Event("submit",{cancelable:true}));

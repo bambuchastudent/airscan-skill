@@ -42,13 +42,19 @@ function render() {
     const airport=coords[route.destination];
     const label=airport?.[2] ?? route.destination;
     const confirmed=route.availability==="CONFIRMED";
+    if ($("only-scheduled").checked && !confirmed) continue;
     const active=selected===route.destination;
     const color=active?"#ffcd72":confirmed?"#5ce8c3":"#829db6";
-    const dates=route.confirmedDays.map(d => d.date+" · "+d.carrier+(d.source.stale?" · данные устарели":"")).join(", ");
+    const dates=route.confirmedDays.map(d => {
+      const company=d.carrier==="RYR"?"Ryanair":d.carrier;
+      const provider=d.source.url?.startsWith("https://www.aena.es/")?"Aena":"авиакомпания";
+      return d.date+" · "+company+" ("+provider+(d.source.stale?", снимок устарел":"")+")";
+    }).join(", ");
+    const carriers=route.listedCarriers?.join(", ");
     const details=dates || "Нет подтверждённых дат";
     const visible = !filter || [route.destination,label].some(x=>x.toLocaleLowerCase().includes(filter));
     if (active) {
-      $("selection").textContent=route.destination+" · "+label+" — "+details;
+      $("selection").textContent=route.destination+" · "+label+" — "+details+(carriers?" · В каталоге: "+carriers:"");
       $("selection").hidden=false;
     }
     if (origin && airport && (visible || active)) {
@@ -69,7 +75,13 @@ function render() {
     button.type="button"; button.textContent=route.destination+" · "+label;
     button.setAttribute("aria-pressed",String(active)); button.addEventListener("click",()=>choose(route.destination));
     small.textContent=details;
-    row.append(button,small); list.append(row);
+    row.append(button,small);
+    if (carriers) {
+      const listed=document.createElement("small");
+      listed.textContent="В каталоге: "+carriers;
+      row.append(listed);
+    }
+    list.append(row);
   }
   $("empty").hidden = list.childElementCount > 0;
   if (origin) svg.append(element("circle",{cx:x0,cy:y0,r:6,fill:"#fff"}),element("text",{x:x0+9,y:y0+17,class:"halo"},"VLC"));
@@ -95,7 +107,7 @@ async function load() {
     if(id!==request) return;
     catalog=result;
     const n=catalog.destinations.filter(d=>d.availability==="CONFIRMED").length;
-    status.textContent=catalog.destinations.length+" направлений · "+n+" с подтверждёнными датами"+
+    status.textContent=catalog.destinations.length+" направлений · "+n+" с данными расписания"+
       (catalog.topologySource?.stale?" · снимок каталога устарел":"")+
       (catalog.topologySource?.capturedAt?" · снимок "+catalog.topologySource.capturedAt.slice(0,10):"");
     render();
@@ -103,4 +115,5 @@ async function load() {
 }
 $("filters").addEventListener("submit",e=>{e.preventDefault();load()});
 $("filter").addEventListener("input",render);
+$("only-scheduled").addEventListener("change",render);
 load();

@@ -8,3 +8,5 @@ figure,.picker{margin:0;background:var(--panel);border:1px solid #2c455d;border-
 .confirmed{color:var(--accent)}.unknown,.note,footer{color:var(--muted)}a{color:inherit}ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:4px 16px;padding:0;margin:8px 0}
 li{border-bottom:1px solid #39536b}li button{background:transparent;color:inherit;text-align:left;width:100%;padding:8px 6px;min-height:44px;overflow-wrap:anywhere}li button[aria-pressed=true]{color:var(--accent);background:#173449}li small{display:block;color:var(--muted);padding:0 3px 8px}.halo{paint-order:stroke;stroke:#0b1c2a;stroke-width:3px;fill:var(--ink);font-weight:700}
 @media(max-width:600px){ol{grid-template-columns:minmax(0,1fr)}}
+
+.only-scheduled{display:flex;align-items:center;gap:8px;margin:10px 0}.picker small+small{padding-top:0}
