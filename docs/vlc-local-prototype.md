@@ -161,8 +161,9 @@ is needed for importing that file. AirScan checks the source metadata, dated row
 load fraction, then refreshes the selected route. Upload the same file again if the
 emulator was reset and it is not in the currently loaded data.
 
-Infovuelos capture is still manual. There is no background site retrieval, and the
-old live-provider settings are not used by the scanner. Empty dates remain unknown.
+This section documents the manual fallback. The Mac can also refresh from the
+public form through the daily runner described below. Old live-provider settings
+are not used by the scanner. Empty dates remain unknown.
 
 
 ### Без ручного файла
@@ -175,8 +176,26 @@ old live-provider settings are not used by the scanner. Empty dates remain unkno
 
 ### Views on the Mac
 
+- http://127.0.0.1:19480/airscan-map/index.html?day=2026-12-17 — click a route line for dated flights and available indicative fares, or an airport point for onward destinations.
 - http://127.0.0.1:19480/airscan-day/index.html — date → observed destinations → detailed flights.
 - http://127.0.0.1:19480/airscan-fares/index.html?destination=BIO&focus=2026-12-17&flex=3 — saved route/day calendar prices, ranked in the date window; never a live flight quote.
 - http://127.0.0.1:19480/airscan-airports/index.html?origin=VLC — topology only, pivot to BIO for its independent catalog.
 
 The UI reads the same loopback emulator as the importer. `scripts/run-aena-daily.sh` updates via the public form and logs browser load, parse/import and post-import verification separately. The first scheduled live run is pending; a stored full-run replay was tested without duplicate writes.
+
+## Read-only API for a quick flight digest
+
+Use the existing local database first. This request does not trigger a scan or need Qwen, an airline account, or an API key:
+
+```bash
+BASE=http://127.0.0.1:19480
+curl -fsS "$BASE/api/v1/routes/search?origin=VLC&from=2026-12-17&to=2026-12-17&destination=BIO"
+```
+
+- `origin=VLC` is the only supported origin for scheduled departures in this prototype. Dates are inclusive; omit `destination` for all directions. Use three-letter uppercase IATA codes.
+- Read each destination's `confirmedDays` for observed flight numbers, scheduled local departure times, carriers, and `source.capturedAt`. Sort by date and departure time for display. Codeshares can have separate rows; don't count rows as distinct aircraft departures.
+- Report `dateCoverage` separately from `topologyCoverage`. An empty `confirmedDays` with `availability=UNKNOWN` means unconfirmed, not no flights. Observations describe the published schedule, not current seat availability.
+- For optional prices, call `/api/v1/fares/indicative` with the same four parameters (up to 14 dates). Label `quotes` as cached route/date “from” prices, with their capture time. No quote is not zero; a quote is not a live or per-flight price.
+- For onward destinations only, use `/api/v1/airport-catalog?origin=BIO`; it does not confirm departures by date. `NOT_LOADED` is not an empty route network.
+
+Smoke check on the running Mac, 2026-12-13: Dec 17 VLC→BIO returned six published flight-number rows across four time slots in 93 ms. Dec 16 VLC→IBZ returned in 49 ms. Dec 27 VLC→BIO returned `UNCOVERED` / `UNKNOWN` rather than a no-flights claim. These are local response timings, not a service-level guarantee. If the Mac is unreachable, report that rather than substituting unverified data.

@@ -20,13 +20,20 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public final class IndicativeFaresResource {
   private static final ObjectMapper JSON = new ObjectMapper();
+
   public record Result(List<JsonNode> quotes) {}
 
   @GET
-  public Result get(@QueryParam("origin") String origin, @QueryParam("destination") String destination,
-                    @QueryParam("from") String fromText, @QueryParam("to") String toText) {
-    if (!"VLC".equals(origin) || destination == null || !destination.matches("[A-Z]{3}")
-        || fromText == null || toText == null) throw new BadRequestException("Invalid route");
+  public Result get(
+      @QueryParam("origin") String origin,
+      @QueryParam("destination") String destination,
+      @QueryParam("from") String fromText,
+      @QueryParam("to") String toText) {
+    if (!"VLC".equals(origin)
+        || destination == null
+        || !destination.matches("[A-Z]{3}")
+        || fromText == null
+        || toText == null) throw new BadRequestException("Invalid route");
     final LocalDate from;
     final LocalDate to;
     try {

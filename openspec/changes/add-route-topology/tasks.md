@@ -69,6 +69,7 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 - [x] 0.40 Cheapest dates: select observed destination and date interval or an anchor date with ± days; rank at most five verified route/day minima; confirm Dec 17 ±3 cannot return Dec 26; show snapshot time and official link; verified on running Mac screen.
 
 - [ ] 0.41 Distinguish an authoritative complete day from rolling/current or partial captures before replacing disappeared services; never delete from partial evidence.
+- [x] 0.42 Document and smoke-test the read-only local digest contract: inclusive dates, optional destination, observed departures with capture time, unknown/partial coverage, and the separately labelled indicative fare and onward-catalog APIs. See [the digest quickstart](../../../docs/vlc-local-prototype.md#read-only-api-for-a-quick-flight-digest).
 
 ## 1. Domain and persistence after VLC POC
 

@@ -144,8 +144,10 @@ public final class VlcCatalog {
             d ->
                 d.flightNumber() != null
                     || !detailed.contains(d.date() + ":" + carrierKey(d.carrier())))
-        .filter(d -> !"Не указана".equals(d.carrier())
-            || !carrierKnown.contains(d.date() + ":" + d.flightNumber()))
+        .filter(
+            d ->
+                !"Не указана".equals(d.carrier())
+                    || !carrierKnown.contains(d.date() + ":" + d.flightNumber()))
         .toList();
   }
 

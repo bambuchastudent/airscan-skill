@@ -191,28 +191,40 @@ class VlcCatalogTest {
     assertEquals("UNCOVERED", VlcCatalog.forDestination(all, "ORY").orElseThrow().dateCoverage());
     assertTrue(VlcCatalog.forDestination(all, "AAA").isEmpty());
   }
+
   @Test
   void includesNewlyObservedAirportOnlyInItsDateSearch() {
-    var top = VlcBatch.parse(topology("2026-12-13T10:00:00Z",
-        """
+    var top =
+        VlcBatch.parse(
+            topology(
+                "2026-12-13T10:00:00Z",
+                """
         [{"destination":"AMS","listedCarriers":["KLM"]}]
-        """, 1));
-    var schedule = VlcBatch.parse(infovuelos(
-        """
+        """,
+                1));
+    var schedule =
+        VlcBatch.parse(
+            infovuelos(
+                """
         [{"destination":"GRX","carrier":"Vueling","date":"2026-12-14",
           "flightNumber":"VLG3580","departureTime":"09:25"}]
-        """, 1));
+        """,
+                1));
     var input = List.of(top, schedule);
     var now = Instant.parse("2026-12-14T05:00:00Z");
-    var day = VlcCatalog.query(input, RouteSearchQuery.parse("VLC", "2026-12-14", "2026-12-14"), now)
-        .orElseThrow();
+    var day =
+        VlcCatalog.query(input, RouteSearchQuery.parse("VLC", "2026-12-14", "2026-12-14"), now)
+            .orElseThrow();
     var grx = VlcCatalog.forDestination(day, "GRX").orElseThrow().destinations().getFirst();
     assertEquals("CONFIRMED", grx.availability());
     assertTrue(grx.listedCarriers().isEmpty());
     assertEquals("VLG3580", grx.confirmedDays().getFirst().flightNumber());
-    assertTrue(VlcCatalog.forDestination(VlcCatalog.query(input, null, now).orElseThrow(), "GRX").isEmpty());
-    var other = VlcCatalog.query(input, RouteSearchQuery.parse("VLC", "2026-12-15", "2026-12-15"), now)
-        .orElseThrow();
+    assertTrue(
+        VlcCatalog.forDestination(VlcCatalog.query(input, null, now).orElseThrow(), "GRX")
+            .isEmpty());
+    var other =
+        VlcCatalog.query(input, RouteSearchQuery.parse("VLC", "2026-12-15", "2026-12-15"), now)
+            .orElseThrow();
     assertTrue(VlcCatalog.forDestination(other, "GRX").isEmpty());
   }
 }
