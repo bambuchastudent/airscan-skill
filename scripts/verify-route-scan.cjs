@@ -35,20 +35,20 @@ w.fetch=async target=>{
   } finally {w.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
-const liveDom=new JSDOM(fs.readFileSync(path.join(folder,"index.html"),"utf8"),
+const importDom=new JSDOM(fs.readFileSync(path.join(folder,"index.html"),"utf8"),
   {runScripts:"outside-only",url:"http://localhost:8080/airscan-scan/index.html?city=Bilbao&from=2026-01-01&to=2026-01-03"});
-const lw=liveDom.window, le=id=>lw.document.getElementById(id);
-let posts=0;
+const lw=importDom.window, le=id=>lw.document.getElementById(id);
+let posts=0, external=0;
 lw.fetch=async (target,options)=>{
-  if(target==="/api/v1/routes/live") {
+  if(target.startsWith("http")) external++;
+  if(target==="/api/v1/routes/aena-snapshot") {
     if(options?.method==="POST") {
       posts++;
-      assert.deepEqual(JSON.parse(options.body),{destination:"BIO",from:"2026-01-01",to:"2026-01-03"});
-      return {ok:true,json:async()=>({state:"PARTIAL",issue:"ACCESS",days:[
-        {date:"2026-01-01",state:"CHECKED",flights:[{...flight,date:"2026-01-01",
-          carrier:"Live Example",flightNumber:"AB123"}]}]})};
+      assert.equal(options.body,'{"example":"file content"}');
+      return {ok:true,json:async()=>({state:"IMPORTED",from:"2026-01-01",to:"2026-01-03",
+        observations:1,renderedRows:1,reportedRows:2})};
     }
-    return {ok:true,json:async()=>({enabled:true,maxDays:7})};
+    return {ok:true,json:async()=>({enabled:true,maxBytes:90000})};
   }
   if(target.startsWith("/api/v1/routes/search?")) return {
     ok:true,json:async()=>({destinations:[{destination:"BIO",confirmedDays:[flight]}]})
@@ -60,15 +60,16 @@ lw.fetch=async (target,options)=>{
   try {
     lw.eval(fs.readFileSync(path.join(folder,"scan.js"),"utf8"));
     await flush();
-    assert.equal(posts,0,"deep-link must not incur provider calls");
-    assert.match(le("results").textContent,/Example Air/);
-    le("query").dispatchEvent(new lw.Event("submit",{cancelable:true}));
+    assert.equal(posts,0,"deep-link must not import automatically");
+    assert.equal(le("aena-panel").hidden,false);
+    Object.defineProperty(le("aena-file"),"files",{value:[
+      {size:27,text:async()=>'{"example":"file content"}'}]});
+    le("aena-upload").dispatchEvent(new lw.Event("submit",{cancelable:true}));
     await flush();
     assert.equal(posts,1);
-    assert.match(le("provider").textContent,/не разрешил/);
-    assert.match(le("results").textContent,/AB123 · Live Example · AeroDataBox/);
-    assert.match(le("results").textContent,/ABC120 · Example Air · снимок/);
-    assert.equal(le("results").querySelectorAll(".muted").length,1);
-    console.log("PASS live mode: no paid lookup on open; explicit submit preserves unserved snapshots.");
+    assert.equal(external,0);
+    assert.match(le("aena-status").textContent,/1 из 2.*Незагруженные строки не проверены/);
+    assert.match(le("results").textContent,/Example Air/);
+    console.log("PASS Aena UI: no external request; explicit file upload, partial coverage and search refresh.");
   } finally {lw.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -22,7 +22,16 @@
       <label>По <input required type="date" id="to"></label>
       <button id="submit" disabled>Найти рейсы</button>
     </form>
-    <p id="provider">Источник: загруженные снимки расписания или AeroDataBox Basic.</p>
+    <details id="aena-panel" hidden>
+      <summary>Импортировать расписание Aena</summary>
+      <p>Выбери JSON из выгрузки Infovuelos для вылетов из Валенсии. Сохраняются только строки, которые были загружены на табло.</p>
+      <form id="aena-upload">
+        <label>Снимок Infovuelos <input id="aena-file" type="file" accept=".json,application/json" required></label>
+        <button id="aena-submit">Импортировать</button>
+      </form>
+      <p id="aena-status" role="status"></p>
+    </details>
+    <p id="provider">Источник: загруженные снимки Aena Infovuelos.</p>
     <p id="status" role="status">Загружаю список направлений…</p>
     <section id="results" aria-label="Расписание"></section>
     <footer>Время местное, Валенсия. Разные номера могут относиться к одному рейсу. Если строк нет, это не означает, что рейсов нет.

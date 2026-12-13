@@ -40,6 +40,8 @@
 - [ ] 0.23 Cirium live validation deferred; free-provider tasks 0.24–0.25 supersede this for scanner acceptance.
 - [x] 0.24 Replace active schedule provider with opt-in AeroDataBox Basic; verify airport-window reuse, quota persistence and graceful fallback with a loopback fixture.
 - [ ] 0.25 Verify actual Valencia FIDS schedule coverage with a RapidAPI Basic key; no paid plan or account creation assumed.
+- [x] 0.26 Make Aena the scanner source and support loopback import of a user-selected Infovuelos export without terminal or API key.
+
 
 
 
@@ -76,4 +78,4 @@ Proof for 0.6–0.9 and 0.11–0.14: [local POC evidence](../../../docs/agent/it
 
 ## Milestone ordering constraint
 
-After tasks 0.1–0.25 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.
+After tasks 0.1–0.26 receive independent **PASS / VLC ROUTE-DATE POC COMPLETE**, pause this change and return to `add-distributed-control-plane` tasks 4.1–4.5 for the deployed POC. Do not automatically continue to topology expansion tasks 1.x/3.x/4.x.

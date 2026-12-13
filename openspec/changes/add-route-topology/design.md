@@ -266,3 +266,12 @@ A separate local, lock-protected rolling 32-day ledger reserves at most 180 atte
 before sending; broken/missing usable configuration fails closed. Scheduling uses future civil
 dates and fixed HTTPS origin. Keep imported observations as fallback, distinguish upstream gaps,
 and do not retain provider data on disk. Attribution is required on the Basic plan.
+
+### Aena-only browser import (supersedes the experimental live provider)
+The scanner displays local observations only. A narrow, explicitly enabled loopback endpoint
+accepts one bounded JSON Infovuelos export per user action, requires the browser's exact local
+origin, and validates source, time window, row counts and canonical payload before mutation.
+The local UI uses a distinct server-asserted principal with the existing job/lease/archive
+path, not the public bearer-authenticated worker endpoint or a browser-held credential.
+Duplicate source hashes return the previous status without seeding another job. This is
+not unattended collection, global configuration, a provider integration or a cloud endpoint.

@@ -2,7 +2,6 @@ package dev.airscan.api.v1;
 
 import dev.airscan.adapter.aerodatabox.AeroDataBoxSchedules;
 import io.smallrye.common.annotation.Blocking;
-import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
@@ -18,14 +17,13 @@ import java.time.format.DateTimeParseException;
 @Path("/api/v1/routes/live")
 @Produces(MediaType.APPLICATION_JSON)
 public class LiveSchedulesResource {
-  @Inject AeroDataBoxSchedules provider;
 
   public record Query(String destination, String from, String to) {}
 
   @GET
   public AeroDataBoxSchedules.Settings settings(@HeaderParam("Host") String host) {
     checkLocal(host, null);
-    return provider.settings();
+    return new AeroDataBoxSchedules.Settings(false, 7);
   }
 
   @POST
@@ -42,8 +40,9 @@ public class LiveSchedulesResource {
       throw new WebApplicationException("Expected schedule date range", 400);
     }
     try {
-      return provider.search(
-          input.destination(), LocalDate.parse(input.from()), LocalDate.parse(input.to()));
+      LocalDate.parse(input.from());
+      LocalDate.parse(input.to());
+      return new AeroDataBoxSchedules.Result("DISABLED", "AENA_SNAPSHOT_ONLY", java.util.List.of());
     } catch (DateTimeParseException malformed) {
       throw new WebApplicationException("Expected schedule date range", 400);
     }

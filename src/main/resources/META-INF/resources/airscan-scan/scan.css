@@ -6,3 +6,6 @@ form #city{min-width:min(100%,255px)}button:disabled{opacity:.55;cursor:default}
 #results li{display:grid;grid-template-columns:minmax(5.3rem,auto) minmax(0,1fr);gap:8px;padding:7px 0;overflow-wrap:anywhere}
 #results li:last-child{border-bottom:0}#results .flight-tag{font-variant-numeric:tabular-nums;color:var(--accent)}
 #results .muted{color:var(--muted)}
+
+#aena-panel{border:1px solid #2c455d;border-radius:12px;padding:12px;margin:14px 0;background:var(--panel)}
+#aena-panel summary{cursor:pointer;font-weight:650}#aena-status:empty{display:none}

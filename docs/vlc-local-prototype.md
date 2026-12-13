@@ -150,3 +150,16 @@ a private AirScan directory. Start the server on localhost. No key is placed in 
 the app's web page or URLs. Older Cirium instructions above apply only to the earlier experimental
 adapter and no longer enable scanning. Provider date/airport coverage varies; missing data are
 not proof that no flights operate. Currently there are no prices, seat requests or checkout actions.
+
+## Import Aena from the scanner (current route)
+
+With AIRSCAN_AENA_LOCAL_IMPORT_ENABLED=true on the local Mac server, open
+[the scanner](http://127.0.0.1:8080/airscan-scan/index.html), expand **Импортировать
+расписание Aena**, choose an Infovuelos JSON file saved by the existing exporter, and
+click **Импортировать**. No API key, browser-held worker credential, or terminal step
+is needed for importing that file. AirScan checks the source metadata, dated rows and
+load fraction, then refreshes the selected route. Upload the same file again if the
+emulator was reset and it is not in the currently loaded data.
+
+Infovuelos capture is still manual. There is no background site retrieval, and the
+old live-provider settings are not used by the scanner. Empty dates remain unknown.

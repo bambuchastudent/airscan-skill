@@ -196,3 +196,16 @@ provider coverage gaps SHALL remain unknown. The source SHALL be visibly attribu
 - **WHEN** a second city is searched for a recently loaded VLC interval
 - **THEN** the scanner SHALL reuse the same airport windows while fresh
 - **AND** SHALL NOT charge the local quota for a cached window.
+
+### Requirement: Aena snapshot import in the local scanner
+The scanner SHALL use accepted Aena departure snapshots without AeroDataBox or Cirium calls.
+A Mac user SHALL be able to select a manually acquired Infovuelos JSON export in the scanner
+and import it without a worker token in the browser or a terminal command. Import SHALL be
+explicitly enabled on loopback only, require the same browser origin, validate the original
+source/range and normalized rows before writing, and submit under an attributable job and
+lease. An invalid, empty, incomplete or repeated export SHALL NOT erase existing evidence.
+
+#### Scenario: An Aena export was loaded with only some result rows
+- **WHEN** a valid local export contains fewer rendered than reported rows
+- **THEN** the scanner SHALL publish only the validated positive observations and display the imported fraction
+- **AND** other dates SHALL remain unknown; the browser SHALL NOT retrieve extra source pages.

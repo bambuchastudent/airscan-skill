@@ -10,7 +10,7 @@ const init = new URLSearchParams(location.search);
 $("city").value=init.get("city")??"";
 $("from").value=init.get("from")??escapeDate(first);
 $("to").value=init.get("to")??escapeDate(last);
-let airports=[], request=0, liveEnabled=false;
+let airports=[], request=0, importLimit=0;
 function node(tag,text,className) {
   const x=document.createElement(tag);
   if(text) x.textContent=text;
@@ -41,17 +41,7 @@ function resolveCity(query) {
   if(exact.length) return exact;
   return airports.filter(x=>normalize(x.label).includes(q));
 }
-const providerIssues={
-  RANGE:"Запрос к AeroDataBox пропущен: онлайн-поиск доступен максимум на семь будущих дней.",
-  ACCESS:"AeroDataBox не разрешил запрос. Проверь бесплатный тариф Basic и локальный ключ.",
-  BUSY:"Другой запрос к AeroDataBox ещё выполняется.",
-  BUDGET:"Достигнут локальный предел запросов. Повтори через минуту.",
-  THROTTLED:"AeroDataBox ограничил частоту запросов.",
-  UNEXPECTED_RESPONSE:"Часть данных AeroDataBox не удалось распознать.",
-  UNAVAILABLE:"Не удалось получить ответ AeroDataBox.",
-  NOT_CONFIGURED:"AeroDataBox не настроен."
-};
-async function scan(refresh=false) {
+async function scan() {
   const token=++request;
   results.replaceChildren();
   const match=resolveCity($("city").value);
@@ -61,28 +51,14 @@ async function scan(refresh=false) {
   }
   const route=match[0], from=$("from").value,to=$("to").value;
   if(!from||!to||from>to){status.textContent="Проверь даты.";return;}
-  status.textContent=refresh&&liveEnabled?"Запрашиваю расписание AeroDataBox…":"Ищу в загруженном расписании…";
+  status.textContent="Ищу в загруженном расписании Aena…";
   try {
     const displayed=datesBetween(from,to);
     if(displayed.at(-1)!==to) throw Error("Сократи диапазон поиска.");
     const lookup="/api/v1/routes/search?"+new URLSearchParams({origin:"VLC",destination:route.code,from,to});
-    const fetching=refresh&&liveEnabled;
-    const livePromise=fetching?json("/api/v1/routes/live",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({destination:route.code,from,to})
-    }).catch(()=>({state:"FAILED",issue:"UNAVAILABLE",days:[]})):Promise.resolve(null);
-    const [data,live]=await Promise.all([json(lookup).catch(error=>({error})),livePromise]);
+    const data=await json(lookup);
     if(token!==request) return;
-    const local=data.destinations?.[0]?.confirmedDays??[];
-    const consulted=new Map((live?.days??[]).map(day=>[day.date,day]));
-    const positive=new Map([...consulted].filter(([,day])=>day.flights.length>0).map(([date,day])=>[date,day.flights]));
-    if(data.error && positive.size===0) throw data.error;
-    const records=local.filter(row=>!positive.has(row.date));
-    for(const rows of positive.values()) records.push(...rows.map(row=>({...row,live:true})));
-    const note=providerIssues[live?.issue];
-    $("provider").textContent=live?
-      (note?note+" Доступные снимки сохранены.":"Расписание AeroDataBox (RapidAPI Basic); для других дат используются загруженные данные."):
-      (liveEnabled?"Показаны загруженные данные. Нажми «Найти рейсы» для запроса к AeroDataBox.":"AeroDataBox не подключён. Показаны загруженные снимки.");
+    const records=data.destinations?.[0]?.confirmedDays??[];
     const has=new Set(records.map(r=>r.date));
     status.textContent="Валенсия → "+route.display+" · Данные на "+has.size+" из "+displayed.length+" дней";
     for(const d of displayed) {
@@ -95,16 +71,14 @@ async function scan(refresh=false) {
         || (a.flightNumber??"").localeCompare(b.flightNumber??"")
         || a.carrier.localeCompare(b.carrier));
       if(!entries.length) {
-        const description=consulted.has(d)?"AeroDataBox не вернул рейсы":
-          live&&live.state!=="DISABLED"?"Нет загруженных данных · AeroDataBox не проверил дату":"Нет загруженных данных";
-        group.append(node("p",description,"muted"));
+        group.append(node("p","Нет загруженных данных","muted"));
       }
       else {
         const list=node("ul");
         for(const row of entries) {
           const item=node("li");
           item.append(node("span",row.departureTime??"Время не указано","flight-tag"),
-            node("span",[row.flightNumber,row.carrier==="RYR"?"Ryanair":row.carrier,row.live?"AeroDataBox":row.source?.stale?"снимок устарел":"снимок"].filter(Boolean).join(" · ")));
+            node("span",[row.flightNumber,row.carrier==="RYR"?"Ryanair":row.carrier,row.source?.stale?"снимок устарел":"снимок"].filter(Boolean).join(" · ")));
           list.append(item);
         }
         group.append(list);
@@ -113,18 +87,18 @@ async function scan(refresh=false) {
     }
   } catch(e) {if(token===request) status.textContent=e.message;}
 }
-$("query").addEventListener("submit",e=>{e.preventDefault();scan(true);});
+$("query").addEventListener("submit",e=>{e.preventDefault();scan();});
 (async()=>{
   try {
     const [catalog,geo,settings]=await Promise.all([
       json("/api/v1/routes?origin=VLC"),
       json("../airscan-map/airports.json").catch(()=>({})),
-      json("/api/v1/routes/live").catch(()=>({enabled:false}))
+      json("/api/v1/routes/aena-snapshot").catch(()=>({enabled:false}))
     ]);
-    liveEnabled=settings.enabled===true;
-    $("provider").textContent=liveEnabled?
-      "При нажатии «Найти рейсы» проверяю AeroDataBox, до семи будущих дней.":
-      "AeroDataBox не подключён. Поиск работает по загруженным снимкам.";
+    if(settings.enabled===true) {
+      importLimit=settings.maxBytes;
+      $("aena-panel").hidden=false;
+    }
     airports=catalog.destinations.map(d=>{
       const code=d.destination,label=geo[code]?.[2]??code;
       return {code,label,display:label===code?code:label+" ("+code+")"};
@@ -139,3 +113,31 @@ $("query").addEventListener("submit",e=>{e.preventDefault();scan(true);});
     if(init.has("city")) await scan();
   } catch(e) {status.textContent=e.message;}
 })();
+
+
+$("aena-upload").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const file=$("aena-file").files[0], message=$("aena-status");
+  if(!file||!importLimit||file.size>importLimit) {
+    message.textContent="Выбери JSON из Infovuelos; файл должен быть не больше 90 КБ.";
+    return;
+  }
+  $("aena-submit").disabled=true;
+  message.textContent="Проверяю снимок Aena…";
+  try {
+    const response=await fetch("/api/v1/routes/aena-snapshot",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:await file.text()
+    });
+    if(!response.ok) throw Error(response.status===400?
+      "Этот файл не похож на корректную выгрузку вылетов Infovuelos из Валенсии.":
+      "Не удалось импортировать. Проверь, что локальный импорт включён.");
+    const receipt=await response.json();
+    message.textContent=(receipt.state==="ALREADY_IMPORTED"?"Снимок уже загружен. ":"Снимок загружен. ")+
+      receipt.from+" — "+receipt.to+" · "+receipt.observations+
+      " записей · прочитано "+receipt.renderedRows+" из "+receipt.reportedRows+" строк табло"+
+      (receipt.renderedRows<receipt.reportedRows?". Незагруженные строки не проверены.":".");
+    if($("city").value) await scan();
+  } catch(error) {
+    message.textContent=error.message;
+  } finally { $("aena-submit").disabled=false; }
+});
