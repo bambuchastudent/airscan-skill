@@ -183,3 +183,16 @@ are requested or implied.
 - **WHEN** a provider returns valid observations for some dates and refuses or times out on another
 - **THEN** the scanner SHALL retain the already received dates and indicate incomplete retrieval
 - **AND** SHALL NOT discard imported rows for unserved dates or substitute “no flights”.
+
+### Requirement: Zero-subscription schedule provider
+The local scanner SHALL use the AeroDataBox RapidAPI Basic provider when explicitly configured.
+Cirium SHALL NOT be contacted by the scanner. Fetch at most two twelve-hour airport departure
+windows per requested day at VLC and derive a route result by filtering the destination.
+The same loaded windows SHALL be reusable across destinations. The default SHALL make no
+external requests. A persistent local budget SHALL stop provider attempts below the free quota;
+provider coverage gaps SHALL remain unknown. The source SHALL be visibly attributed.
+
+#### Scenario: Another destination on the same week
+- **WHEN** a second city is searched for a recently loaded VLC interval
+- **THEN** the scanner SHALL reuse the same airport windows while fresh
+- **AND** SHALL NOT charge the local quota for a cached window.

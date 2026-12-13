@@ -42,14 +42,14 @@ function resolveCity(query) {
   return airports.filter(x=>normalize(x.label).includes(q));
 }
 const providerIssues={
-  RANGE:"Запрос к Cirium пропущен: онлайн-поиск доступен максимум на семь будущих дней.",
-  ACCESS:"Cirium не разрешил запрос. Проверь доступ к расписанию по маршруту.",
-  BUSY:"Другой запрос к Cirium ещё выполняется.",
+  RANGE:"Запрос к AeroDataBox пропущен: онлайн-поиск доступен максимум на семь будущих дней.",
+  ACCESS:"AeroDataBox не разрешил запрос. Проверь бесплатный тариф Basic и локальный ключ.",
+  BUSY:"Другой запрос к AeroDataBox ещё выполняется.",
   BUDGET:"Достигнут локальный предел запросов. Повтори через минуту.",
-  THROTTLED:"Cirium ограничил частоту запросов.",
-  UNEXPECTED_RESPONSE:"Часть данных Cirium не удалось распознать.",
-  UNAVAILABLE:"Не удалось получить ответ Cirium.",
-  NOT_CONFIGURED:"Cirium не настроен."
+  THROTTLED:"AeroDataBox ограничил частоту запросов.",
+  UNEXPECTED_RESPONSE:"Часть данных AeroDataBox не удалось распознать.",
+  UNAVAILABLE:"Не удалось получить ответ AeroDataBox.",
+  NOT_CONFIGURED:"AeroDataBox не настроен."
 };
 async function scan(refresh=false) {
   const token=++request;
@@ -61,7 +61,7 @@ async function scan(refresh=false) {
   }
   const route=match[0], from=$("from").value,to=$("to").value;
   if(!from||!to||from>to){status.textContent="Проверь даты.";return;}
-  status.textContent=refresh&&liveEnabled?"Запрашиваю расписание Cirium…":"Ищу в загруженном расписании…";
+  status.textContent=refresh&&liveEnabled?"Запрашиваю расписание AeroDataBox…":"Ищу в загруженном расписании…";
   try {
     const displayed=datesBetween(from,to);
     if(displayed.at(-1)!==to) throw Error("Сократи диапазон поиска.");
@@ -81,8 +81,8 @@ async function scan(refresh=false) {
     for(const rows of positive.values()) records.push(...rows.map(row=>({...row,live:true})));
     const note=providerIssues[live?.issue];
     $("provider").textContent=live?
-      (note?note+" Доступные снимки сохранены.":"Cirium: показаны полученные рейсы; для других дат используются загруженные данные."):
-      (liveEnabled?"Показаны загруженные данные. Нажми «Найти рейсы» для запроса к Cirium.":"Cirium не подключён. Показаны загруженные снимки.");
+      (note?note+" Доступные снимки сохранены.":"Расписание AeroDataBox (RapidAPI Basic); для других дат используются загруженные данные."):
+      (liveEnabled?"Показаны загруженные данные. Нажми «Найти рейсы» для запроса к AeroDataBox.":"AeroDataBox не подключён. Показаны загруженные снимки.");
     const has=new Set(records.map(r=>r.date));
     status.textContent="Валенсия → "+route.display+" · Данные на "+has.size+" из "+displayed.length+" дней";
     for(const d of displayed) {
@@ -95,8 +95,8 @@ async function scan(refresh=false) {
         || (a.flightNumber??"").localeCompare(b.flightNumber??"")
         || a.carrier.localeCompare(b.carrier));
       if(!entries.length) {
-        const description=consulted.has(d)?"Cirium не вернул рейсы":
-          live&&live.state!=="DISABLED"?"Нет загруженных данных · Cirium не проверил дату":"Нет загруженных данных";
+        const description=consulted.has(d)?"AeroDataBox не вернул рейсы":
+          live&&live.state!=="DISABLED"?"Нет загруженных данных · AeroDataBox не проверил дату":"Нет загруженных данных";
         group.append(node("p",description,"muted"));
       }
       else {
@@ -104,7 +104,7 @@ async function scan(refresh=false) {
         for(const row of entries) {
           const item=node("li");
           item.append(node("span",row.departureTime??"Время не указано","flight-tag"),
-            node("span",[row.flightNumber,row.carrier==="RYR"?"Ryanair":row.carrier,row.live?"Cirium":row.source?.stale?"снимок устарел":"снимок"].filter(Boolean).join(" · ")));
+            node("span",[row.flightNumber,row.carrier==="RYR"?"Ryanair":row.carrier,row.live?"AeroDataBox":row.source?.stale?"снимок устарел":"снимок"].filter(Boolean).join(" · ")));
           list.append(item);
         }
         group.append(list);
@@ -123,8 +123,8 @@ $("query").addEventListener("submit",e=>{e.preventDefault();scan(true);});
     ]);
     liveEnabled=settings.enabled===true;
     $("provider").textContent=liveEnabled?
-      "При нажатии «Найти рейсы» проверяю Cirium, до семи будущих дней.":
-      "Cirium не подключён. Поиск работает по загруженным снимкам.";
+      "При нажатии «Найти рейсы» проверяю AeroDataBox, до семи будущих дней.":
+      "AeroDataBox не подключён. Поиск работает по загруженным снимкам.";
     airports=catalog.destinations.map(d=>{
       const code=d.destination,label=geo[code]?.[2]??code;
       return {code,label,display:label===code?code:label+" ("+code+")"};

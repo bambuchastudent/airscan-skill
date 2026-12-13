@@ -134,3 +134,19 @@ provider attempts per minute, and no durable provider cache. Server response fla
 credential/entitlement, throttling, unknown/unchecked dates, and partial retrieval. Existing
 imports stay available on failure or when Cirium is off. No ticket prices or fares are requested.
 Real account authorization is a separate OpenSpec acceptance gate.
+
+## Automatic schedules with a free Basic key
+
+The active live provider for the scanner is [AeroDataBox on RapidAPI Basic](https://rapidapi.com/aedbx-aedbx/api/aerodatabox/pricing).
+Do not upgrade the marketplace plan. Basic has a hard 400-unit monthly quota; the airport FIDS
+endpoint costs two units per 12-hour window. A seven-day VLC interval costs at most 28 units on
+cold cache, and the same windows are reused across destination searches for ten minutes. The
+local rolling 32-day ledger stops this instance after 180 attempts (360 units); do not delete it
+or share the API key with unrelated tools if expecting this bound to control overall usage.
+
+Set AIRSCAN_AERODATABOX_ENABLED=true, AIRSCAN_AERODATABOX_KEY (from your local secret manager
+or hidden terminal prompt), and AIRSCAN_AERODATABOX_QUOTA_FILE to a new persistent file path in
+a private AirScan directory. Start the server on localhost. No key is placed in Git, logs,
+the app's web page or URLs. Older Cirium instructions above apply only to the earlier experimental
+adapter and no longer enable scanning. Provider date/airport coverage varies; missing data are
+not proof that no flights operate. Currently there are no prices, seat requests or checkout actions.

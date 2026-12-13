@@ -256,3 +256,13 @@ JSON body. No on-disk retention of vendor payloads. Complete, partial, denied, t
 disabled and unavailable results are explicit; only a verified positive provider date
 overrides imported rows for that date in the scanner presentation. The map uses only the
 existing read-only catalog. Contract entitlement and live account validation remain separate.
+
+### Free FIDS provider (supersedes opt-in Cirium as active scanner provider)
+AeroDataBox RapidAPI Basic is $0/month, 400 units with a hard limit; the official FIDS airport
+departure endpoint is Tier 2 (2 units each) and windows are at most 12 local hours. The scanner
+loads two VLC windows per date and filters locally, with a bounded 10-minute memory cache keyed
+only by airport/date/half, shared across city searches. It uses no paid tiers or subscriptions.
+A separate local, lock-protected rolling 32-day ledger reserves at most 180 attempts (360 units)
+before sending; broken/missing usable configuration fails closed. Scheduling uses future civil
+dates and fixed HTTPS origin. Keep imported observations as fallback, distinguish upstream gaps,
+and do not retain provider data on disk. Attribution is required on the Basic plan.

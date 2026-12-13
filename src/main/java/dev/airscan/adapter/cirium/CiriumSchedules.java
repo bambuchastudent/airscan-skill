@@ -2,7 +2,6 @@ package dev.airscan.adapter.cirium;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.enterprise.context.ApplicationScoped;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -23,7 +22,6 @@ import java.util.Locale;
 import java.util.concurrent.Semaphore;
 
 /** Opt-in, local-only client for the published Cirium Sky departure schedule contract. */
-@ApplicationScoped
 public class CiriumSchedules {
   private static final URI SKY = URI.create("https://api.sky.cirium.com/v1/");
   private static final ZoneId VLC_ZONE = ZoneId.of("Europe/Madrid");

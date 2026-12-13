@@ -66,7 +66,7 @@ lw.fetch=async (target,options)=>{
     await flush();
     assert.equal(posts,1);
     assert.match(le("provider").textContent,/не разрешил/);
-    assert.match(le("results").textContent,/AB123 · Live Example · Cirium/);
+    assert.match(le("results").textContent,/AB123 · Live Example · AeroDataBox/);
     assert.match(le("results").textContent,/ABC120 · Example Air · снимок/);
     assert.equal(le("results").querySelectorAll(".muted").length,1);
     console.log("PASS live mode: no paid lookup on open; explicit submit preserves unserved snapshots.");

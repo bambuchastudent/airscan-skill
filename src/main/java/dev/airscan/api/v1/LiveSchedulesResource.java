@@ -1,6 +1,6 @@
 package dev.airscan.api.v1;
 
-import dev.airscan.adapter.cirium.CiriumSchedules;
+import dev.airscan.adapter.aerodatabox.AeroDataBoxSchedules;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -18,20 +18,20 @@ import java.time.format.DateTimeParseException;
 @Path("/api/v1/routes/live")
 @Produces(MediaType.APPLICATION_JSON)
 public class LiveSchedulesResource {
-  @Inject CiriumSchedules cirium;
+  @Inject AeroDataBoxSchedules provider;
 
   public record Query(String destination, String from, String to) {}
 
   @GET
-  public CiriumSchedules.Settings settings(@HeaderParam("Host") String host) {
+  public AeroDataBoxSchedules.Settings settings(@HeaderParam("Host") String host) {
     checkLocal(host, null);
-    return cirium.settings();
+    return provider.settings();
   }
 
   @POST
   @Blocking
   @Consumes(MediaType.APPLICATION_JSON)
-  public CiriumSchedules.Result search(
+  public AeroDataBoxSchedules.Result search(
       Query input, @HeaderParam("Host") String host, @HeaderParam("Origin") String origin) {
     checkLocal(host, origin);
     if (input == null
@@ -42,7 +42,7 @@ public class LiveSchedulesResource {
       throw new WebApplicationException("Expected schedule date range", 400);
     }
     try {
-      return cirium.search(
+      return provider.search(
           input.destination(), LocalDate.parse(input.from()), LocalDate.parse(input.to()));
     } catch (DateTimeParseException malformed) {
       throw new WebApplicationException("Expected schedule date range", 400);
