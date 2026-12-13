@@ -19,3 +19,11 @@
 - [ ] 3.1 Connect Valencia origin, date ± days, return/onward choice and optional stays/connection buffer.
 - [ ] 3.2 With newly verified reverse or onward data, show a real trip chain, why its times connect, price certainty, and alternatives.
 - [ ] 3.3 Test that the UI reports missing reverse coverage rather than assigning a fictitious return.
+
+## 4. Spontaneous getaway digest and onboarding
+
+- [x] 4.1 Prove Valencia–Bilbao with checked exact-flight prices and a reverse direction; rank by real stay and sum one-adult fares without purchasing. Expose read-only evidence and the two trade-offs from the private replica.
+- [ ] 4.2 Add one-step city/airport onboarding and a saved home origin. Valencia is the existing personal default, not a global default for new users. Show not-loaded origins plainly.
+- [ ] 4.3 Refresh a price index by home origin across all published directions daily. Track coverage and missing/unsupported/blocked/stale states per provider and direction; do not mark the source city fully covered when only some routes refresh.
+- [ ] 4.4 Search and refresh exact same-flight offers for shortlisted both-way itineraries before digest delivery. Use explicit stay and optional budget; show best time-at-destination and cheaper credible option. Never send a checkout action.
+- [ ] 4.5 Evaluate farther destinations such as Cabo Verde using genuine arrival/departure edges, grounded transfer allowances, protected vs separate tickets, and known price for every leg; do not imply direct service or invent a return.
